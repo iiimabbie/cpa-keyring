@@ -96,31 +96,12 @@
         outline: 2px solid var(--primary-color);
         outline-offset: 2px;
       }
-      ::-webkit-scrollbar {
-        width: 8px;
-        height: 8px;
-      }
-      ::-webkit-scrollbar-track {
-        background: transparent;
-      }
-      ::-webkit-scrollbar-thumb {
-        background: var(--border-color);
-        border-radius: 9999px;
-      }
-      ::-webkit-scrollbar-thumb:hover {
-        background: var(--border-hover);
-      }
       @media (prefers-reduced-motion: reduce) {
         *,
         *::before,
         *::after {
           transition-duration: 0s !important;
           animation-duration: 0s !important;
-        }
-      }
-      @media (pointer: fine) {
-        html {
-          overscroll-behavior: none;
         }
       }
       button {
@@ -176,7 +157,7 @@
       .heading p {
         color: var(--text-secondary);
         margin: 0;
-        max-width: 660px;
+        max-width: 700px;
       }
       .actions {
         display: flex;
@@ -193,6 +174,11 @@
         padding: 10px 14px;
         font-weight: 600;
         line-height: 1.3;
+        text-decoration: none;
+      }
+      .btn-sm {
+        padding: 7px 11px;
+        font-size: 13px;
       }
       .btn svg {
         width: 16px;
@@ -213,9 +199,21 @@
         border-color: var(--border-color);
         color: var(--text-primary);
       }
-      .btn-secondary:hover {
+      .btn-secondary:hover:not(:disabled) {
         background: var(--bg-hover);
         border-color: var(--border-hover);
+      }
+      .btn-danger {
+        background: transparent;
+        border-color: var(--warning-border);
+        color: var(--error-color);
+      }
+      .btn-danger:hover:not(:disabled) {
+        background: var(--warning-bg);
+      }
+      .btn-version {
+        color: var(--text-secondary);
+        font-weight: 500;
       }
       .status {
         display: flex;
@@ -240,25 +238,6 @@
         color: var(--text-primary);
       }
       .status[data-kind="error"] .status-dot {
-        background: var(--error-color);
-      }
-      .status a {
-        color: var(--primary-color);
-      }
-      #check-update {
-        position: relative;
-      }
-      .btn-version {
-        color: var(--text-tertiary);
-        font-weight: 500;
-      }
-      .update-dot {
-        position: absolute;
-        top: 6px;
-        right: 6px;
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
         background: var(--error-color);
       }
       .card {
@@ -291,12 +270,19 @@
       .overview {
         display: flex;
         align-items: center;
+        justify-content: space-between;
         gap: 12px;
         flex-wrap: wrap;
-        margin: 24px 0 16px;
+        margin: 28px 0 14px;
+      }
+      .overview-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
       }
       .overview-title {
-        font-size: 15px;
+        font-size: 16px;
         font-weight: 700;
         margin: 0;
       }
@@ -309,12 +295,104 @@
         font-weight: 700;
         font-variant-numeric: tabular-nums;
       }
+      .grid-3 {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+        gap: 16px;
+      }
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+      .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+      }
+      .label {
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+      .hint {
+        color: var(--text-secondary);
+        font-size: 12.5px;
+      }
+      .input,
+      textarea,
+      select {
+        width: 100%;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 9px 11px;
+        background: var(--bg-secondary);
+        color: var(--text-primary);
+      }
+      .input:focus-visible,
+      textarea:focus-visible,
+      select:focus-visible {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(139, 134, 128, 0.18);
+      }
+      textarea {
+        min-height: 70px;
+        resize: vertical;
+      }
+      .sub-list {
+        display: grid;
+        gap: 12px;
+        margin-top: 16px;
+      }
+      .row-card {
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        padding: 14px;
+        display: grid;
+        gap: 12px;
+      }
+      .row-grid-account {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1.4fr) 90px auto;
+        gap: 10px;
+        align-items: end;
+      }
+      .row-grid-alias {
+        display: grid;
+        grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.4fr) minmax(0, 1fr) auto;
+        gap: 10px;
+        align-items: end;
+      }
+      .row-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .check-inline {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        cursor: pointer;
+      }
+      .check-inline input {
+        width: 16px;
+        height: 16px;
+        accent-color: var(--primary-color);
+      }
       .key-list {
         display: grid;
-        gap: 16px;
+        gap: 14px;
       }
       .key-card {
         padding: 0;
+      }
+      .key-heading {
+        margin: 0;
+        font-size: inherit;
       }
       .key-header {
         display: flex;
@@ -336,12 +414,27 @@
         border-bottom-left-radius: 0;
         border-bottom-right-radius: 0;
       }
-      .key-header:focus-visible {
-        outline-offset: -4px;
+      .key-identity {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+        flex: 1 1 auto;
       }
-      .key-heading {
-        margin: 0;
-        font-size: inherit;
+      .key-icon {
+        width: 38px;
+        height: 38px;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        background: var(--bg-secondary);
+        display: grid;
+        place-items: center;
+        color: var(--text-secondary);
+        flex: none;
+      }
+      .key-icon svg {
+        width: 18px;
+        height: 18px;
       }
       .key-info {
         display: flex;
@@ -350,20 +443,26 @@
         min-width: 0;
         flex-wrap: wrap;
       }
-      .key-summary {
-        color: var(--text-secondary);
-        font-variant-numeric: tabular-nums;
-        font-size: 13px;
-        font-weight: 400;
+      .key-title {
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 1.25;
         overflow-wrap: anywhere;
       }
-      .key-dirty {
-        color: var(--text-primary);
-        background: var(--count-badge-bg);
-        border-radius: 9999px;
-        padding: 3px 8px;
-        font-size: 12px;
-        white-space: nowrap;
+      .key-mask {
+        font:
+          12px/1.5 ui-monospace,
+          "SF Mono",
+          "Cascadia Mono",
+          Menlo,
+          Consolas,
+          monospace;
+        color: var(--text-secondary);
+      }
+      .key-summary {
+        color: var(--text-secondary);
+        font-size: 13px;
+        overflow-wrap: anywhere;
       }
       .key-chevron {
         width: 18px;
@@ -380,277 +479,52 @@
       .key-header[aria-expanded="true"] .key-chevron {
         transform: rotate(180deg);
       }
-      .key-identity {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        min-width: 0;
-        flex: 1 1 auto;
-      }
-      .key-icon {
-        width: 40px;
-        height: 40px;
-        border: 1px solid var(--border-color);
-        border-radius: 8px;
-        background: var(--bg-secondary);
-        display: grid;
-        place-items: center;
-        color: var(--text-secondary);
-        flex: none;
-      }
-      .key-icon svg {
-        width: 19px;
-        height: 19px;
-      }
-      .key-title {
-        font-size: 16px;
-        font-weight: 700;
-        line-height: 1.25;
-        margin: 0;
-        overflow-wrap: anywhere;
-      }
-      .key-mask {
-        font:
-          12px/1.5 ui-monospace,
-          "SF Mono",
-          "Cascadia Mono",
-          "JetBrains Mono",
-          "Fira Code",
-          Menlo,
-          Consolas,
-          monospace;
-        color: var(--text-secondary);
-      }
       .key-body {
-        padding: 24px;
+        padding: 20px 24px 24px;
         display: grid;
-        gap: 24px;
+        gap: 20px;
       }
-      .identity-grid,
-      .policy-grid {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 16px;
-      }
-      .form-group {
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-        min-width: 0;
-      }
-      .label {
-        font-weight: 600;
-        color: var(--text-primary);
-      }
-      .hint {
-        color: var(--text-secondary);
-        font-size: 13px;
-      }
-      .input,
-      textarea,
-      select {
-        width: 100%;
-        border: 1px solid var(--border-color);
-        border-radius: 8px;
-        padding: 10px 12px;
-        background: var(--bg-secondary);
-        color: var(--text-primary);
-      }
-      .input:focus-visible,
-      textarea:focus-visible,
-      select:focus-visible {
-        border-color: var(--primary-color);
-        box-shadow: 0 0 0 3px rgba(139, 134, 128, 0.18);
-      }
-      textarea {
-        min-height: 72px;
-        resize: vertical;
-      }
-      input::placeholder,
-      textarea::placeholder {
-        color: var(--text-secondary);
-        opacity: 1;
-      }
-      .section-title {
-        display: flex;
-        align-items: baseline;
-        gap: 8px;
-        flex-wrap: wrap;
-        margin-bottom: 8px;
-      }
-      .section-title strong {
-        font-size: 14px;
-      }
-      .binding-grid {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        gap: 16px;
-      }
-      .credential-list {
+      .checklist {
         background: var(--bg-secondary);
         border: 1px solid var(--border-color);
         border-radius: 8px;
-        max-height: 175px;
+        max-height: 190px;
         overflow: auto;
       }
-      .credential {
+      .check-item {
         display: flex;
         align-items: flex-start;
         gap: 10px;
-        padding: 10px 12px;
+        padding: 9px 12px;
         border-bottom: 1px solid var(--border-color);
         cursor: pointer;
       }
-      .credential:last-child {
+      .check-item:last-child {
         border-bottom: 0;
       }
-      .credential:hover {
+      .check-item:hover {
         background: var(--bg-hover);
       }
-      .credential input {
+      .check-item input {
         width: 16px;
         height: 16px;
-        margin: 3px 0 0;
+        margin-top: 2px;
         accent-color: var(--primary-color);
         flex: none;
       }
-      .credential-info {
-        min-width: 0;
-        display: grid;
-      }
-      .credential-name {
-        font-weight: 600;
-        overflow-wrap: anywhere;
-      }
-      .credential-meta {
+      .check-meta {
         color: var(--text-secondary);
         font-size: 12px;
-        overflow-wrap: anywhere;
+        display: block;
       }
-      .empty-small {
-        padding: 14px;
-        color: var(--text-secondary);
-        font-size: 13px;
-      }
-      .policy-panel {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-      }
-      .policy-header {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        align-items: center;
-      }
-      .policy-tag {
-        font-size: 11px;
-        font-weight: 700;
-        border-radius: 9999px;
-        padding: 3px 8px;
-        border: 1px solid var(--border-color);
-        color: var(--text-secondary);
-        background: var(--bg-tertiary);
-      }
-      [data-parent-theme="dark"] .policy-tag {
-        color: var(--text-tertiary);
-      }
-      @media (prefers-color-scheme: dark) {
-        :root:not([data-parent-theme]) .policy-tag {
-          color: var(--text-tertiary);
-        }
-      }
-      .chips {
-        display: flex;
-        align-items: center;
-        align-content: flex-start;
-        flex-wrap: wrap;
-        gap: 6px;
-        min-height: 48px;
-        padding: 7px;
+      .notice {
+        margin-top: 14px;
         border: 1px solid var(--border-color);
         border-radius: 8px;
         background: var(--bg-secondary);
-        position: relative;
-      }
-      .chips:focus-within {
-        border-color: var(--primary-color);
-        box-shadow: 0 0 0 3px rgba(139, 134, 128, 0.18);
-      }
-      .chip {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        max-width: 100%;
-        border: 1px solid var(--border-color);
-        background: var(--bg-tertiary);
-        border-radius: 9999px;
-        padding: 3px 6px 3px 10px;
-        color: var(--text-primary);
-        font-size: 12px;
-      }
-      .chip span {
-        overflow-wrap: anywhere;
-      }
-      .chip button {
-        border: 0;
-        background: transparent;
+        padding: 10px 12px;
         color: var(--text-secondary);
-        padding: 6px;
-        font-size: 16px;
-        line-height: 1;
-      }
-      .chip button:hover {
-        color: var(--error-color);
-      }
-      .chip-input {
-        flex: 1 1 130px;
-        min-width: 80px;
-        border: 0;
-        background: transparent;
-        color: var(--text-primary);
-        padding: 4px;
-      }
-      .chip-input:focus-visible {
-        outline: none;
-      }
-      .suggest {
-        position: absolute;
-        top: calc(100% + 4px);
-        left: 0;
-        right: 0;
-        z-index: 1000;
-        max-height: 240px;
-        overflow: auto;
-        margin: 0;
-        padding: 4px;
-        list-style: none;
-        background: var(--bg-primary);
-        border: 1px solid var(--border-color);
-        border-radius: 8px;
-        box-shadow: var(--shadow);
-      }
-      .suggest li {
-        padding: 7px 10px;
-        border-radius: 6px;
-        cursor: pointer;
-        overflow-wrap: anywhere;
-      }
-      .suggest li:hover,
-      .suggest li[aria-selected="true"] {
-        background: var(--bg-hover);
-      }
-      .empty-state {
-        border: 1px dashed var(--border-color);
-        border-radius: 12px;
-        padding: 24px;
-        background: var(--bg-primary);
-        color: var(--text-secondary);
-      }
-      .empty-state strong {
-        display: block;
-        color: var(--text-primary);
-        margin-bottom: 4px;
+        font-size: 13px;
       }
       .warning {
         margin-top: 16px;
@@ -661,6 +535,14 @@
         color: var(--text-primary);
         font-size: 13px;
         overflow-wrap: anywhere;
+      }
+      .empty-state {
+        border: 1px dashed var(--border-color);
+        border-radius: 10px;
+        padding: 18px;
+        background: var(--bg-secondary);
+        color: var(--text-secondary);
+        font-size: 13px;
       }
       .skip-link {
         position: absolute;
@@ -675,41 +557,18 @@
       .skip-link:focus-visible {
         transform: translateY(0);
       }
+      @media (max-width: 900px) {
+        .grid-3,
+        .grid-2,
+        .row-grid-account,
+        .row-grid-alias {
+          grid-template-columns: 1fr;
+        }
+      }
       @media (max-width: 700px) {
         .shell {
           padding: 24px max(16px, env(safe-area-inset-right)) 40px
             max(16px, env(safe-area-inset-left));
-        }
-        .topbar {
-          gap: 16px;
-          flex-wrap: nowrap;
-        }
-        .actions .btn {
-          padding: 10px;
-        }
-        .actions .btn > span:not(.update-dot) {
-          position: absolute;
-          width: 1px;
-          height: 1px;
-          overflow: hidden;
-          clip-path: inset(50%);
-          white-space: nowrap;
-        }
-        .update-dot {
-          top: 4px;
-          right: 4px;
-        }
-        .identity-grid,
-        .policy-grid,
-        .binding-grid {
-          grid-template-columns: 1fr;
-        }
-        .key-header {
-          padding: 16px;
-        }
-        .key-body {
-          padding: 16px;
-          gap: 20px;
         }
         .card {
           padding: 16px;
@@ -717,16 +576,28 @@
         .key-card {
           padding: 0;
         }
-        .heading h1 {
-          font-size: 23px;
+        .key-header,
+        .key-body {
+          padding: 16px;
         }
       }
     </style>
   </head>
   <body>
-    <a class="skip-link" href="#content" data-i18n="skip"
-      >Skip to client keys</a
-    >
+    <a class="skip-link" href="#content" data-i18n="skip">Skip to content</a>
+
+    <template id="tpl-icon-key">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+        <circle cx="8" cy="15" r="4" />
+        <path d="m11 12 7-7 3 3-2 2-2-2-2 2 2 2-2 2-2-2" />
+      </svg>
+    </template>
+    <template id="tpl-icon-chevron">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="m6 9 6 6 6-6" />
+      </svg>
+    </template>
+
     <div class="shell">
       <header class="topbar">
         <div class="heading">
@@ -740,64 +611,46 @@
             >
           </h1>
           <p data-i18n="subtitle">
-            Manage client keys, account bindings, and model access in one place.
+            Executor-owned OpenAI-compatible credential pool, protected aliases, and fail-closed per-key bindings.
           </p>
         </div>
         <div class="actions">
-          <button id="check-update" class="btn btn-secondary" type="button">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              aria-hidden="true"
-            >
-              <path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" /></svg
-            ><span data-i18n="checkUpdate">Check for updates</span
-            ><span class="btn-version" translate="no">v__KEYRING_VERSION__</span
-            ><span class="update-dot" hidden></span></button
-          ><button id="load" class="btn btn-secondary" type="button">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              aria-hidden="true"
-            >
+          <a
+            id="release-link"
+            class="btn btn-secondary"
+            href="https://github.com/iiimabbie/cpa-keyring/releases/latest"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M14 3h7v7M10 14 21 3M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5" />
+            </svg>
+            <span class="btn-version" translate="no">v__KEYRING_VERSION__</span>
+          </a>
+          <button id="load" class="btn btn-secondary" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
               <path d="M20 7v5h-5M4 17v-5h5" />
-              <path
-                d="M5.6 9a7 7 0 0 1 11.7-2L20 12M4 12l2.7 5A7 7 0 0 0 18.4 15"
-              /></svg
-            ><span data-i18n="reload">Reload</span></button
-          ><button id="save" class="btn btn-primary" type="button" disabled>
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              aria-hidden="true"
-            >
-              <path d="M5 3h12l3 3v15H4V3h1Zm2 0v6h9V3M8 21v-7h8v7" /></svg
-            ><span data-i18n="save">Save</span>
+              <path d="M5.6 9a7 7 0 0 1 11.7-2L20 12M4 12l2.7 5A7 7 0 0 0 18.4 15" />
+            </svg>
+            <span data-i18n="reload">Reload</span>
+          </button>
+          <button id="save" class="btn btn-primary" type="button" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M5 3h12l3 3v15H4V3h1Zm2 0v6h9V3M8 21v-7h8v7" />
+            </svg>
+            <span data-i18n="save">Save</span>
           </button>
         </div>
       </header>
+
       <div id="status" class="status" role="status" aria-live="polite" hidden>
-        <span class="status-dot"></span><span id="status-text"></span
-        ><a
-          id="status-link"
-          href="https://github.com/iiimabbie/cpa-keyring/releases/latest"
-          target="_blank"
-          rel="noopener noreferrer"
-          data-i18n="viewRelease"
-          hidden
-          >View release</a
-        >
+        <span class="status-dot"></span><span id="status-text"></span>
       </div>
+
       <section id="auth" class="card auth-card" hidden>
         <h2 data-i18n="connect">Connect to Management</h2>
         <p data-i18n="connectHelp">
-          Enter your management key to load client settings.
+          Enter your management key to load Keyring settings via /v0/management.
         </p>
         <div class="auth-row">
           <input
@@ -808,304 +661,345 @@
             autocomplete="off"
             data-placeholder="managementKey"
             aria-label="Management key"
-          /><button
-            id="connect"
-            class="btn btn-primary"
-            type="button"
-            data-i18n="connectButton"
-          >
+          />
+          <button id="connect" class="btn btn-primary" type="button" data-i18n="connectButton">
             Connect
           </button>
         </div>
       </section>
+
       <div id="warning" class="warning" role="alert" hidden></div>
+
       <main id="content" tabindex="-1" hidden>
-        <div class="overview">
-          <h2 class="overview-title" data-i18n="clientKeys">Client Keys</h2>
-          <span id="key-count" class="count">0</span>
-        </div>
-        <div id="rows" class="key-list"></div>
-        <div id="empty" class="empty-state" hidden>
-          <strong data-i18n="emptyTitle">No client keys found</strong
-          ><span data-i18n="emptyHelp"
-            >Add a client API key in CPA settings, then reload this page.</span
-          >
-        </div>
+        <section>
+          <div class="overview">
+            <div class="overview-left">
+              <h2 class="overview-title" data-i18n="upstreamTitle">Upstream &amp; Credential Pool</h2>
+              <span id="account-count" class="count">0</span>
+            </div>
+            <button id="add-account" class="btn btn-secondary btn-sm" type="button" data-i18n="addAccount">
+              Add account
+            </button>
+          </div>
+          <div class="card">
+            <div class="grid-3">
+              <label class="form-group">
+                <span class="label" data-i18n="aliasPrefix">Alias prefix</span>
+                <input id="alias-prefix" class="input" type="text" autocomplete="off" spellcheck="false" />
+                <span class="hint" data-i18n="aliasPrefixHelp">Required non-empty lowercase prefix (cannot be acp/).</span>
+              </label>
+              <label class="form-group">
+                <span class="label" data-i18n="baseUrl">Upstream base URL</span>
+                <input id="base-url" class="input" type="url" autocomplete="off" spellcheck="false" placeholder="https://api.openai.com/v1" />
+                <span class="hint" data-i18n="baseUrlHelp">OpenAI-compatible /v1 base URL (no query, fragment, or userinfo).</span>
+              </label>
+              <label class="form-group">
+                <span class="label" data-i18n="timeoutSeconds">Timeout (seconds)</span>
+                <input id="timeout-seconds" class="input" type="number" min="1" max="600" />
+                <span class="hint" data-i18n="timeoutHelp">1 to 600 seconds (default 120).</span>
+              </label>
+            </div>
+            <div class="notice" data-i18n="secretNotice">
+              Recommended: use an environment variable name (api_key_env) so upstream API keys stay out of config.yaml. Standalone non-Home CPA only; drafts are never persisted in browser storage.
+            </div>
+            <div id="account-rows" class="sub-list"></div>
+          </div>
+        </section>
+
+        <section>
+          <div class="overview">
+            <div class="overview-left">
+              <h2 class="overview-title" data-i18n="aliasesTitle">Protected Aliases</h2>
+              <span id="alias-count" class="count">0</span>
+            </div>
+            <button id="add-alias" class="btn btn-secondary btn-sm" type="button" data-i18n="addAlias">
+              Add alias
+            </button>
+          </div>
+          <div class="card">
+            <div class="hint" data-i18n="aliasesHelp">
+              Protected aliases stay out of CPA's shared model registry and are exposed only to authorized callers on /v1/models and /v1/models/{id}.
+            </div>
+            <div id="alias-rows" class="sub-list"></div>
+          </div>
+        </section>
+
+        <section>
+          <div class="overview">
+            <div class="overview-left">
+              <h2 class="overview-title" data-i18n="clientKeys">Client Key Bindings</h2>
+              <span id="key-count" class="count">0</span>
+            </div>
+          </div>
+          <div id="key-rows" class="key-list"></div>
+          <div id="empty-keys" class="empty-state" hidden>
+            <strong data-i18n="emptyKeysTitle">No client keys found</strong>
+            <span data-i18n="emptyKeysHelp">Add a client API key in CPA settings, then reload this page.</span>
+          </div>
+        </section>
       </main>
     </div>
+
     <script>
       "use strict";
       const $ = (s) => document.querySelector(s);
+
       const translations = {
         en: {
-          skip: "Skip to client keys",
-          subtitle:
-            "Manage client keys, account bindings, and model access in one place.",
+          skip: "Skip to content",
+          subtitle: "Executor-owned OpenAI-compatible credential pool, protected aliases, and fail-closed per-key bindings.",
           reload: "Reload",
           save: "Save",
           connect: "Connect to Management",
-          connectHelp: "Enter your management key to load client settings.",
+          connectHelp: "Enter your management key to load Keyring settings via /v0/management.",
           managementKey: "Management key",
           connectButton: "Connect",
-          clientKeys: "Client Keys",
-          emptyTitle: "No client keys found",
-          emptyHelp:
-            "Add a client API key in CPA settings, then reload this page.",
+          upstreamTitle: "Upstream & Credential Pool",
+          addAccount: "Add account",
+          aliasPrefix: "Alias prefix",
+          aliasPrefixHelp: "Required non-empty lowercase prefix (cannot be acp/).",
+          baseUrl: "Upstream base URL",
+          baseUrlHelp: "OpenAI-compatible /v1 base URL (no query, fragment, or userinfo).",
+          timeoutSeconds: "Timeout (seconds)",
+          timeoutHelp: "1 to 600 seconds (default 120).",
+          secretNotice: "Recommended: use an environment variable name (api_key_env) so upstream API keys stay out of config.yaml. Standalone non-Home CPA only; unsaved edits are never stored in browser storage.",
+          aliasesTitle: "Protected Aliases",
+          addAlias: "Add alias",
+          aliasesHelp: "Protected aliases stay out of CPA's shared model registry and are shown only to authorized callers on /v1/models and /v1/models/{id}.",
+          clientKeys: "Client Key Bindings",
+          emptyKeysTitle: "No client keys found",
+          emptyKeysHelp: "Add a client API key in CPA settings, then reload this page.",
+          noAccounts: "No upstream accounts configured yet. Click Add account to create an executor-owned account.",
+          noAliases: "No protected aliases configured yet. Click Add alias to map a protected alias to an upstream model.",
+          accountId: "Account ID",
+          accountName: "Display name",
+          credMode: "Credential source",
+          modeEnv: "Env var (recommended)",
+          modeInline: "Inline API key",
+          envVarName: "Environment variable",
+          inlineKey: "API key",
+          priority: "Priority",
+          enabled: "Enabled",
+          remove: "Remove",
+          aliasId: "Protected alias ID",
+          upstreamModel: "Upstream model",
+          ownedBy: "Owned by",
+          key: "Client key",
+          name: "Name",
+          note: "Note",
+          boundAccounts: "Bound upstream accounts",
+          allowedAliases: "Allowed protected aliases",
+          aliasPatterns: "Optional alias glob patterns (one per line, e.g. keyring/*)",
+          noAccountsToBind: "Add upstream accounts above first.",
+          noAliasesToBind: "Add protected aliases above first.",
+          deniedSummary: "No access (fail-closed)",
+          bindingSummary: "{a} accounts, {m} aliases",
           loading: "Loading settings…",
           saving: "Saving…",
           loaded: "Settings loaded.",
-          saved: "Saved",
+          saved: "Saved.",
+          unsaved: "Unsaved changes.",
           connecting: "Enter a management key to continue.",
-          error:
-            "Settings could not be loaded. Check your connection and reload.",
-          saveError:
-            "Settings could not be saved. Check your connection and try saving again.",
-          authError:
-            "CPA rejected this management key. Enter a valid key and connect again.",
-          discard: "Discard unsaved changes and reload?",
-          modelsUnavailable:
-            "Model suggestions are unavailable. You can still enter model names and patterns.",
-          name: "Name",
-          namePlaceholder: "e.g. Production app…",
-          note: "Note",
-          notePlaceholder: "Add a note about this key…",
-          binding: "Account binding",
-          bindingHelp:
-            "Leave both empty to let CPA pick the account.",
-          credentials: "Select accounts",
-          noCredentials:
-            "No credential files available. You can enter an auth ID or pattern.",
-          authPatterns: "Or enter manually",
-          authPlaceholder: "One auth ID or pattern per line…",
-          allowedModels: "Allowed models",
-          deniedModels: "Denied models",
-          allowHelp: "An empty list allows every model.",
-          denyHelp: "Denied models take priority over allowed models.",
-          patternPlaceholder: "Add a model or wildcard…",
-          remove: "Remove",
-          modelPartial:
-            "Some model lists could not be loaded. Reload to retry or enter a model manually.",
-          key: "Client key",
-          unsaved: "Unsaved changes",
-          unrestricted: "No restrictions",
-          accountCount: "{n} accounts",
-          allowCount: "{n} allowed models",
-          denyCount: "{n} denied models",
-          summarySeparator: ", ",
           invalidKey: "Enter a management key to connect.",
-          checkUpdate: "Check for updates",
-          checkingUpdate: "Checking…",
-          updateAvailable: "New version available",
-          updateLatest: "You are on the latest version.",
-          updateFailed: "Could not check for updates. Try again later.",
-          viewRelease: "View release",
+          authError: "CPA rejected this management key. Enter a valid key and connect again.",
+          error: "Settings could not be loaded.",
+          saveError: "Settings could not be saved.",
+          discard: "Discard unsaved changes and reload?",
         },
         "zh-TW": {
-          skip: "跳至用戶端金鑰",
-          subtitle: "集中管理用戶端金鑰、帳號綁定與模型存取權限。",
+          skip: "跳至主要內容",
+          subtitle: "由 Keyring Executor 獨佔的 OpenAI 相容憑證池、私密別名與 fail-closed 用戶端金鑰綁定。",
           reload: "重新載入",
           save: "儲存",
           connect: "連接管理介面",
-          connectHelp: "輸入管理金鑰以載入用戶端設定。",
+          connectHelp: "輸入管理金鑰以透過 /v0/management 載入 Keyring 設定。",
           managementKey: "管理金鑰",
           connectButton: "連接",
-          clientKeys: "用戶端金鑰",
-          emptyTitle: "找不到用戶端金鑰",
-          emptyHelp: "請先在 CPA 設定中新增用戶端 API 金鑰，再重新載入此頁面。",
+          upstreamTitle: "上游與獨立憑證池",
+          addAccount: "新增帳號",
+          aliasPrefix: "別名前綴",
+          aliasPrefixHelp: "必填非空小寫前綴（不可為 acp/）。",
+          baseUrl: "上游 Base URL",
+          baseUrlHelp: "OpenAI 相容 /v1 基底網址（不可含查詢參數、fragment 或 userinfo）。",
+          timeoutSeconds: "逾時（秒）",
+          timeoutHelp: "1 至 600 秒（預設 120）。",
+          secretNotice: "建議優先使用環境變數名稱（api_key_env），避免上游 API 金鑰明文進入 config.yaml。僅支援單機非 Home 模式；未儲存編輯絕不寫入瀏覽器儲存空間。",
+          aliasesTitle: "受保護模型別名",
+          addAlias: "新增別名",
+          aliasesHelp: "受保護別名不會註冊進 CPA 共享模型目錄，僅在 /v1/models 與 /v1/models/{id} 對授權呼叫者顯示。",
+          clientKeys: "用戶端金鑰綁定",
+          emptyKeysTitle: "找不到用戶端金鑰",
+          emptyKeysHelp: "請先在 CPA 設定中新增用戶端 API 金鑰，再重新載入此頁面。",
+          noAccounts: "尚未設定上游帳號。點擊「新增帳號」建立由 Keyring Executor 管理的憑證。",
+          noAliases: "尚未設定受保護別名。點擊「新增別名」將別名對應到上游模型。",
+          accountId: "帳號 ID",
+          accountName: "顯示名稱",
+          credMode: "金鑰來源",
+          modeEnv: "環境變數（推薦）",
+          modeInline: "內嵌 API 金鑰",
+          envVarName: "環境變數名稱",
+          inlineKey: "API 金鑰",
+          priority: "優先權",
+          enabled: "啟用",
+          remove: "移除",
+          aliasId: "受保護別名 ID",
+          upstreamModel: "上游模型名稱",
+          ownedBy: "擁有者標記",
+          key: "用戶端金鑰",
+          name: "名稱",
+          note: "備註",
+          boundAccounts: "綁定的上游帳號",
+          allowedAliases: "允許的受保護別名",
+          aliasPatterns: "選填別名萬用字元（每行一筆，例如 keyring/*）",
+          noAccountsToBind: "請先在上方新增上游帳號。",
+          noAliasesToBind: "請先在上方新增受保護別名。",
+          deniedSummary: "無存取權限（預設拒絕）",
+          bindingSummary: "綁定 {a} 個帳號，{m} 個別名規則",
           loading: "正在載入設定…",
           saving: "正在儲存…",
           loaded: "設定已載入。",
-          saved: "已儲存",
+          saved: "已儲存。",
+          unsaved: "尚有未儲存的變更。",
           connecting: "請輸入管理金鑰以繼續。",
-          error: "無法載入設定。請檢查連線後重新載入。",
-          saveError: "無法儲存設定。請檢查連線後再試一次。",
-          authError: "管理金鑰未獲接受。請輸入有效的金鑰並重新連接。",
-          discard: "要捨棄未儲存的變更並重新載入嗎？",
-          modelsUnavailable:
-            "無法取得模型建議，仍可手動輸入模型名稱或萬用字元。",
-          name: "名稱",
-          namePlaceholder: "例如：正式環境應用…",
-          note: "備註",
-          notePlaceholder: "新增此金鑰的備註…",
-          binding: "帳號綁定",
-          bindingHelp: "都不勾選也不輸入時，由 CPA 自行分配帳號。",
-          credentials: "勾選帳號",
-          noCredentials: "沒有可用的憑證檔案，可手動輸入 auth ID 或模式。",
-          authPatterns: "或手動輸入",
-          authPlaceholder: "每行一個 auth ID 或模式…",
-          allowedModels: "允許的模型",
-          deniedModels: "禁止的模型",
-          allowHelp: "清單為空時允許所有模型。",
-          denyHelp: "禁止清單的優先權高於允許清單。",
-          patternPlaceholder: "輸入模型或萬用字元…",
-          remove: "移除",
-          modelPartial: "部分模型清單無法載入。請重新載入，或手動輸入模型。",
-          key: "用戶端金鑰",
-          unsaved: "尚未儲存的變更",
-          unrestricted: "未設定限制",
-          accountCount: "綁定 {n} 個帳號",
-          allowCount: "允許 {n} 個模型",
-          denyCount: "禁止 {n} 個模型",
-          summarySeparator: "，",
           invalidKey: "請輸入管理金鑰再連接。",
-          checkUpdate: "檢查更新",
-          checkingUpdate: "檢查中…",
-          updateAvailable: "有新版本",
-          updateLatest: "已經是最新版本。",
-          updateFailed: "無法檢查更新，請稍後再試。",
-          viewRelease: "查看版本",
+          authError: "管理金鑰未獲接受。請輸入有效的金鑰並重新連接。",
+          error: "無法載入設定。",
+          saveError: "無法儲存設定。",
+          discard: "要捨棄未儲存的變更並重新載入嗎？",
         },
         "zh-CN": {
-          skip: "跳至客户端密钥",
-          subtitle: "集中管理客户端密钥、账号绑定与模型访问权限。",
+          skip: "跳至主要内容",
+          subtitle: "由 Keyring Executor 独占的 OpenAI 兼容凭证池、私密别名与 fail-closed 客户端密钥绑定。",
           reload: "重新加载",
           save: "保存",
           connect: "连接管理界面",
-          connectHelp: "输入管理密钥以加载客户端设置。",
+          connectHelp: "输入管理密钥以通过 /v0/management 加载 Keyring 设置。",
           managementKey: "管理密钥",
           connectButton: "连接",
-          clientKeys: "客户端密钥",
-          emptyTitle: "未找到客户端密钥",
-          emptyHelp: "请先在 CPA 设置中添加客户端 API 密钥，再重新加载此页面。",
+          upstreamTitle: "上游与独立凭证池",
+          addAccount: "新增账号",
+          aliasPrefix: "别名前缀",
+          aliasPrefixHelp: "必填非空小写前缀（不可为 acp/）。",
+          baseUrl: "上游 Base URL",
+          baseUrlHelp: "OpenAI 兼容 /v1 基础地址（不可含查询参数、fragment 或 userinfo）。",
+          timeoutSeconds: "超时（秒）",
+          timeoutHelp: "1 至 600 秒（默认 120）。",
+          secretNotice: "建议优先使用环境变量名称（api_key_env），避免上游 API 密钥明文写入 config.yaml。仅支持单机非 Home 模式；未保存编辑绝不写入浏览器存储。",
+          aliasesTitle: "受保护模型别名",
+          addAlias: "新增别名",
+          aliasesHelp: "受保护别名不会注册到 CPA 共享模型目录，仅在 /v1/models 与 /v1/models/{id} 向授权调用者展示。",
+          clientKeys: "客户端密钥绑定",
+          emptyKeysTitle: "未找到客户端密钥",
+          emptyKeysHelp: "请先在 CPA 设置中添加客户端 API 密钥，再重新加载此页面。",
+          noAccounts: "尚未配置上游账号。点击“新增账号”创建由 Keyring Executor 管理的凭证。",
+          noAliases: "尚未配置受保护别名。点击“新增别名”将别名映射到上游模型。",
+          accountId: "账号 ID",
+          accountName: "显示名称",
+          credMode: "密钥来源",
+          modeEnv: "环境变量（推荐）",
+          modeInline: "内嵌 API 密钥",
+          envVarName: "环境变量名",
+          inlineKey: "API 密钥",
+          priority: "优先级",
+          enabled: "启用",
+          remove: "移除",
+          aliasId: "受保护别名 ID",
+          upstreamModel: "上游模型名",
+          ownedBy: "所有者标记",
+          key: "客户端密钥",
+          name: "名称",
+          note: "备注",
+          boundAccounts: "绑定的上游账号",
+          allowedAliases: "允许的受保护别名",
+          aliasPatterns: "可选别名通配符（每行一条，例如 keyring/*）",
+          noAccountsToBind: "请先在上方添加上游账号。",
+          noAliasesToBind: "请先在上方添加受保护别名。",
+          deniedSummary: "无访问权限（默认拒绝）",
+          bindingSummary: "绑定 {a} 个账号，{m} 个别名规则",
           loading: "正在加载设置…",
           saving: "正在保存…",
           loaded: "设置已加载。",
-          saved: "已保存",
+          saved: "已保存。",
+          unsaved: "存在未保存的更改。",
           connecting: "请输入管理密钥以继续。",
-          error: "无法加载设置。请检查连接后重新加载。",
-          saveError: "无法保存设置。请检查连接后重试。",
-          authError: "管理密钥未被接受。请输入有效密钥并重新连接。",
-          discard: "要放弃未保存的更改并重新加载吗？",
-          modelsUnavailable: "无法获取模型建议，仍可手动输入模型名称或通配符。",
-          name: "名称",
-          namePlaceholder: "例如：生产环境应用…",
-          note: "备注",
-          notePlaceholder: "添加此密钥的备注…",
-          binding: "账号绑定",
-          bindingHelp: "都不勾选也不输入时，由 CPA 自行分配账号。",
-          credentials: "勾选账号",
-          noCredentials: "没有可用的凭证文件，可以手动输入 auth ID 或模式。",
-          authPatterns: "或手动输入",
-          authPlaceholder: "每行一个 auth ID 或模式…",
-          allowedModels: "允许的模型",
-          deniedModels: "禁止的模型",
-          allowHelp: "列表为空时允许所有模型。",
-          denyHelp: "禁止列表的优先级高于允许列表。",
-          patternPlaceholder: "输入模型或通配符…",
-          remove: "移除",
-          modelPartial: "部分模型列表无法加载。请重新加载或手动输入模型。",
-          key: "客户端密钥",
-          unsaved: "未保存的更改",
-          unrestricted: "未设置限制",
-          accountCount: "绑定 {n} 个账号",
-          allowCount: "允许 {n} 个模型",
-          denyCount: "禁止 {n} 个模型",
-          summarySeparator: "，",
           invalidKey: "请输入管理密钥后连接。",
-          checkUpdate: "检查更新",
-          checkingUpdate: "检查中…",
-          updateAvailable: "有新版本",
-          updateLatest: "已经是最新版本。",
-          updateFailed: "无法检查更新，请稍后再试。",
-          viewRelease: "查看版本",
+          authError: "管理密钥未被接受。请输入有效密钥并重新连接。",
+          error: "无法加载设置。",
+          saveError: "无法保存设置。",
+          discard: "要放弃未保存的更改并重新加载吗？",
         },
       };
-      let language = "en",
-        managementKey = "",
-        cfg = null,
-        entries = [],
-        auths = [],
-        models = [],
-        suggestSeq = 0,
-        statusKey = "connecting",
-        statusDetail = "",
-        warningKey = "",
-        hasUnsavedChanges = false;
+
+      let language = "en";
+      let managementKey = "";
+      let rawCfg = null;
+      let state = {
+        aliasPrefix: "keyring/",
+        baseUrl: "",
+        timeoutSeconds: 120,
+        accounts: [],
+        aliases: [],
+        clientKeys: [], // { scope, masked, name, note, accounts: Set, exactAliases: Set, patternsText }
+        orphanedRules: [],
+      };
+      let baselineJSON = "";
+      let hasUnsavedChanges = false;
+      let statusKey = "connecting";
+      let statusDetail = "";
+
       function t(key) {
-        return (
-          (translations[language] || translations.en)[key] ||
-          translations.en[key] ||
-          key
-        );
+        return (translations[language] || translations.en)[key] || translations.en[key] || key;
       }
+
+      function maskKey(value) {
+        const chars = Array.from(String(value || "").trim());
+        if (chars.length < 16) return "••••";
+        return chars.slice(0, 4).join("") + "…" + chars.slice(-4).join("");
+      }
+
       function getLanguage() {
         try {
-          let raw = localStorage.getItem("cli-proxy-language");
+          const raw = localStorage.getItem("cli-proxy-language");
           if (raw) {
-            let parsed;
+            let parsed = raw;
             try {
               parsed = JSON.parse(raw);
-            } catch {
-              parsed = raw;
-            }
-            let value =
-              typeof parsed === "string"
-                ? parsed
-                : parsed?.state?.language || parsed?.language;
+            } catch {}
+            const value = typeof parsed === "string" ? parsed : parsed?.state?.language || parsed?.language;
             if (translations[value]) return value;
           }
         } catch {}
-        let browser = (
-          navigator.languages?.[0] ||
-          navigator.language ||
-          "en"
-        ).toLowerCase();
+        const browser = (navigator.languages?.[0] || navigator.language || "en").toLowerCase();
         if (/^(zh-tw|zh-hk|zh-mo|zh-hant)/.test(browser)) return "zh-TW";
         return browser.startsWith("zh") ? "zh-CN" : "en";
       }
-      function translate() {
+
+      function applyStaticTranslations() {
         language = getLanguage();
         document.documentElement.lang = language;
-        document
-          .querySelectorAll("[data-i18n]")
-          .forEach((el) => (el.textContent = t(el.dataset.i18n)));
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          el.textContent = t(el.dataset.i18n);
+        });
         document.querySelectorAll("[data-placeholder]").forEach((el) => {
           el.placeholder = t(el.dataset.placeholder);
-          if (el.id === "secret")
-            el.setAttribute("aria-label", t("managementKey"));
+          if (el.id === "secret") el.setAttribute("aria-label", t("managementKey"));
         });
-        document.querySelectorAll("[data-title]").forEach((el) => {
-          el.title = t(el.dataset.title);
-          el.setAttribute(
-            "aria-label",
-            t(el.dataset.title) +
-              (el.dataset.item ? " " + el.dataset.item : ""),
-          );
-        });
-        document.querySelectorAll("[data-model-label]").forEach((el) => {
-          el.setAttribute(
-            "aria-label",
-            t(el.dataset.modelLabel) + ": " + t(el.dataset.labelAction),
-          );
-        });
-        $("#status-text").textContent =
-          t(statusKey) + (statusDetail ? " (" + statusDetail + ")" : "");
-        if (warningKey) $("#warning").textContent = t(warningKey);
-        updateCards();
+        $("#status-text").textContent = t(statusKey) + (statusDetail ? " (" + statusDetail + ")" : "");
       }
+
       function setStatus(key, kind = "", detail = "") {
         statusKey = key;
         statusDetail = detail;
-        $("#status").hidden = ![
-          "saved",
-          "saveError",
-          "error",
-          "authError",
-          "invalidKey",
-          "updateAvailable",
-          "updateLatest",
-          "updateFailed",
-        ].includes(key);
-        $("#status-link").hidden = key !== "updateAvailable";
+        $("#status").hidden = !key;
         $("#status").dataset.kind = kind;
-        $("#status-text").textContent =
-          t(statusKey) + (statusDetail ? " (" + statusDetail + ")" : "");
+        $("#status-text").textContent = t(statusKey) + (statusDetail ? " (" + statusDetail + ")" : "");
       }
-      function setWarning(key = "") {
-        warningKey = key;
-        $("#warning").hidden = !key;
-        $("#warning").textContent = key ? t(key) : "";
+
+      function setWarning(message = "") {
+        $("#warning").hidden = !message;
+        $("#warning").textContent = message;
       }
+
       function syncParentTheme() {
         try {
           if (window.parent === window) return;
@@ -1114,90 +1008,61 @@
           if (!style.getPropertyValue("--bg-primary").trim()) return;
           const own = document.documentElement;
           for (const name of [
-            "bg-primary",
-            "bg-secondary",
-            "bg-tertiary",
-            "bg-hover",
-            "text-primary",
-            "text-secondary",
-            "text-tertiary",
-            "border-color",
-            "border-primary",
-            "border-hover",
-            "primary-color",
-            "primary-hover",
-            "primary-active",
-            "primary-contrast",
-            "success-color",
-            "error-color",
-            "warning-bg",
-            "warning-border",
-            "shadow",
-            "count-badge-bg",
-            "count-badge-text",
+            "bg-primary", "bg-secondary", "bg-tertiary", "bg-hover",
+            "text-primary", "text-secondary", "text-tertiary",
+            "border-color", "border-primary", "border-hover",
+            "primary-color", "primary-hover", "primary-active", "primary-contrast",
+            "success-color", "error-color", "warning-bg", "warning-border",
+            "shadow", "count-badge-bg", "count-badge-text",
           ]) {
-            let value = style.getPropertyValue("--" + name).trim();
+            const value = style.getPropertyValue("--" + name).trim();
             if (value) own.style.setProperty("--" + name, value);
             else own.style.removeProperty("--" + name);
           }
           own.dataset.parentTheme = root.getAttribute("data-theme") || "light";
-          own.style.colorScheme =
-            root.getAttribute("data-theme") === "dark" ? "dark" : "light";
-          document.querySelector('meta[name="theme-color"]').content = style
-            .getPropertyValue("--bg-secondary")
-            .trim();
+          own.style.colorScheme = root.getAttribute("data-theme") === "dark" ? "dark" : "light";
         } catch {}
       }
+
       try {
         if (window.parent !== window) {
-          const parentRoot = window.parent.document.documentElement;
           syncParentTheme();
-          new MutationObserver(syncParentTheme).observe(parentRoot, {
+          new MutationObserver(syncParentTheme).observe(window.parent.document.documentElement, {
             attributes: true,
             attributeFilter: ["data-theme", "style", "class"],
           });
         }
       } catch {}
-      if (window.parent === window) {
-        const themePreference = matchMedia("(prefers-color-scheme: dark)");
-        const updateThemeColor = () => {
-          document.querySelector('meta[name="theme-color"]').content =
-            getComputedStyle(document.documentElement)
-              .getPropertyValue("--bg-secondary")
-              .trim();
-        };
-        updateThemeColor();
-        themePreference.addEventListener("change", updateThemeColor);
-      }
+
       window.addEventListener("storage", (e) => {
-        if (e.key === "cli-proxy-language") translate();
+        if (e.key === "cli-proxy-language") {
+          applyStaticTranslations();
+          renderAll();
+        }
       });
+
       function storedManagementKey() {
         try {
           if (localStorage.getItem("isLoggedIn") !== "true") return "";
-          let raw = localStorage.getItem("cli-proxy-auth");
+          const raw = localStorage.getItem("cli-proxy-auth");
           if (!raw?.startsWith("enc::v2::")) return "";
-          let encrypted = Uint8Array.from(atob(raw.slice(9)), (c) =>
-            c.charCodeAt(0),
-          );
-          let mask = new TextEncoder().encode(
-            "cli-proxy-api-webui::secure-storage|" + location.host,
-          );
-          let decoded = encrypted.map((b, i) => b ^ mask[i % mask.length]);
-          let key = JSON.parse(
-            new TextDecoder("utf-8", { fatal: true }).decode(decoded),
-          )?.state?.managementKey;
+          const encrypted = Uint8Array.from(atob(raw.slice(9)), (c) => c.charCodeAt(0));
+          const mask = new TextEncoder().encode("cli-proxy-api-webui::secure-storage|" + location.host);
+          const decoded = encrypted.map((b, i) => b ^ mask[i % mask.length]);
+          const key = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(decoded))?.state?.managementKey;
           return typeof key === "string" ? key.trim() : "";
         } catch {
           return "";
         }
       }
+
       function requestManualKey() {
         managementKey = "";
         $("#auth").hidden = false;
         $("#save").disabled = true;
         setStatus("connecting");
       }
+
       async function api(path, options = {}) {
         const response = await fetch("/v0/management/" + path, {
           ...options,
@@ -1208,463 +1073,491 @@
           },
         });
         if (!response.ok) {
-          let error = new Error("HTTP " + response.status);
+          let detail = "HTTP " + response.status;
+          try {
+            const errJson = await response.json();
+            if (errJson?.message) detail = errJson.message;
+          } catch {}
+          const error = new Error(detail);
           error.status = response.status;
           throw error;
         }
         return response.json();
       }
-      async function scope(key) {
-        let hash = await crypto.subtle.digest(
+
+      async function scopeOf(key) {
+        const hash = await crypto.subtle.digest(
           "SHA-256",
           new TextEncoder().encode("cli-proxy-api:caller-scope:v1\0" + key),
         );
-        return [...new Uint8Array(hash)]
-          .map((x) => x.toString(16).padStart(2, "0"))
-          .join("");
+        return [...new Uint8Array(hash)].map((x) => x.toString(16).padStart(2, "0")).join("");
       }
-      function element(tag, className, text) {
-        let el = document.createElement(tag);
-        if (className) el.className = className;
-        if (text !== undefined) el.textContent = text;
-        return el;
+
+      function el(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
       }
-      function translated(tag, className, key) {
-        let el = element(tag, className, t(key));
-        el.dataset.i18n = key;
-        return el;
+
+      function cloneTemplate(id) {
+        return document.getElementById(id).content.cloneNode(true);
       }
-      // CPAMC remounts its resource iframe when the language changes; retain edits for this tab only.
-      const draftStorageKey = "keyring.unsaved.v1";
-      function clearDraft() {
-        try {
-          sessionStorage.removeItem(draftStorageKey);
-        } catch (error) {
-          console.warn("keyring: cannot clear temporary draft", error);
-        }
-      }
-      function readDraft() {
-        try {
-          let data = JSON.parse(
-            sessionStorage.getItem(draftStorageKey) || "null",
-          );
-          return Array.isArray(data) ? data : [];
-        } catch (error) {
-          console.warn("keyring: cannot read temporary draft", error);
-          return [];
-        }
-      }
-      function entryValues(e) {
-        return {
-          scope: e.scope,
-          name: e.name.value,
-          note: e.note.value,
-          auths: e.auths(),
-          allow_models: e.allow.values(),
-          deny_models: e.deny.values(),
-        };
-      }
-      function normalizedRule(rule) {
-        return {
-          scope: rule.scope,
-          name: rule.name || "",
-          note: rule.note || "",
-          auths: [...(rule.auths || [])].sort(),
-          allow_models: rule.allow_models || [],
-          deny_models: rule.deny_models || [],
-        };
-      }
-      function draftEntries() {
-        return entries.map(entryValues);
-      }
-      function updateCards() {
-        for (const entry of entries) {
-          const value = entryValues(entry);
-          entry.dirty = JSON.stringify(value) !== entry.baseline;
-          entry.dirtyBadge.hidden = !entry.dirty;
-          const counts = [
-            value.auths.length,
-            value.allow_models.length,
-            value.deny_models.length,
-          ];
-          const parts = ["accountCount", "allowCount", "denyCount"]
-            .map((key, i) =>
-              counts[i]
-                ? t(key).replace("{n}", new Intl.NumberFormat(language).format(counts[i]))
-                : "",
-            )
-            .filter(Boolean);
-          entry.summary.textContent = parts.length
-            ? parts.join(t("summarySeparator"))
-            : t("unrestricted");
-        }
-      }
-      function markDirty() {
-        updateCards();
-        hasUnsavedChanges = entries.some((entry) => entry.dirty);
-        if (!hasUnsavedChanges) {
-          clearDraft();
-          setStatus("loaded");
-          return;
-        }
-        try {
-          sessionStorage.setItem(
-            draftStorageKey,
-            JSON.stringify(draftEntries()),
-          );
-        } catch (error) {
-          console.warn("keyring: cannot save temporary draft", error);
-        }
-        setStatus("unsaved");
-      }
-      function makeField(key, value, placeholder, multiline = false) {
-        let group = element("label", "form-group");
-        group.append(translated("span", "label", key));
-        let input = element(multiline ? "textarea" : "input", "input");
-        input.value = value || "";
-        input.name = key;
-        input.autocomplete = "off";
-        input.spellcheck = false;
-        input.dataset.placeholder = placeholder;
-        input.placeholder = t(placeholder);
-        group.append(input);
-        return { group, input };
-      }
-      function lines(value) {
-        return value
+
+      function lines(text) {
+        return String(text || "")
           .split("\n")
           .map((s) => s.trim())
           .filter(Boolean);
       }
-      function policyEditor(key, values) {
-        let panel = element("div", "policy-panel"),
-          heading = element("div", "policy-header");
-        heading.append(
-          translated("strong", "label", key),
-          translated(
-            "span",
-            "policy-tag",
-            key === "allowedModels" ? "allowHelp" : "denyHelp",
-          ),
-        );
-        panel.append(heading);
-        let chips = element("div", "chips"),
-          input = element("input", "chip-input");
-        input.type = "text";
-        input.name = key;
-        input.autocomplete = "off";
-        input.spellcheck = false;
-        let menu = element("ul", "suggest"),
-          active = -1;
-        menu.id = "suggest-" + key + "-" + ++suggestSeq;
-        menu.setAttribute("role", "listbox");
-        menu.hidden = true;
-        input.setAttribute("role", "combobox");
-        input.setAttribute("aria-autocomplete", "list");
-        input.setAttribute("aria-controls", menu.id);
-        input.setAttribute("aria-expanded", "false");
-        input.dataset.modelLabel = key;
-        input.dataset.labelAction = "patternPlaceholder";
-        input.setAttribute(
-          "aria-label",
-          t(key) + ": " + t("patternPlaceholder"),
-        );
-        input.dataset.placeholder = "patternPlaceholder";
-        input.placeholder = t("patternPlaceholder");
-        let selected = [...(values || [])];
-        function draw() {
-          for (const chip of chips.querySelectorAll(".chip")) chip.remove();
-          if (!input.isConnected) chips.append(input);
-          for (const value of selected) {
-            let chip = element("span", "chip"),
-              label = element("span", "", value),
-              remove = element("button", "", "×");
-            label.translate = false;
-            remove.type = "button";
-            remove.dataset.title = "remove";
-            remove.dataset.item = value;
-            remove.title = t("remove");
-            remove.setAttribute("aria-label", t("remove") + " " + value);
-            remove.onclick = () => {
-              selected = selected.filter((v) => v !== value);
-              draw();
-              markDirty();
-              input.focus();
-            };
-            chip.append(label, remove);
-            chips.insertBefore(chip, input);
-          }
-        }
-        function add(value) {
-          value = value.trim();
-          if (value && !selected.includes(value)) {
-            selected.push(value);
-            draw();
-            markDirty();
-          }
-          input.value = "";
-        }
-        function options() {
-          const query = input.value.trim().toLowerCase();
-          return models.filter(
-            (model) =>
-              !selected.includes(model) && model.toLowerCase().includes(query),
-          );
-        }
-        function closeMenu() {
-          active = -1;
-          menu.hidden = true;
-          input.setAttribute("aria-expanded", "false");
-          input.removeAttribute("aria-activedescendant");
-        }
-        function openMenu() {
-          const items = options();
-          if (!items.length) return closeMenu();
-          menu.replaceChildren(
-            ...items.map((model, i) => {
-              const item = element("li", "", model);
-              item.id = menu.id + "-" + i;
-              item.translate = false;
-              item.setAttribute("role", "option");
-              item.setAttribute("aria-selected", String(i === active));
-              item.onmousedown = (e) => {
-                e.preventDefault();
-                add(model);
-                closeMenu();
+
+      function buildPayload() {
+        const out = {
+          enabled: rawCfg && typeof rawCfg.enabled === "boolean" ? rawCfg.enabled : true,
+          priority: rawCfg && typeof rawCfg.priority === "number" ? rawCfg.priority : 100,
+          alias_prefix: state.aliasPrefix.trim().toLowerCase(),
+          upstream: {
+            base_url: state.baseUrl.trim(),
+            timeout_seconds: Number(state.timeoutSeconds) || 120,
+            accounts: state.accounts.map((a) => {
+              const item = {
+                id: a.id.trim(),
+                name: a.name.trim() || a.id.trim(),
+                priority: Number(a.priority) || 0,
+                enabled: Boolean(a.enabled),
               };
+              if (a.mode === "inline") {
+                item.api_key = a.apiKey.trim();
+              } else {
+                item.api_key_env = a.apiKeyEnv.trim();
+              }
+              if (a.headers && Object.keys(a.headers).length > 0) {
+                item.headers = a.headers;
+              }
               return item;
             }),
-          );
-          menu.hidden = false;
-          input.setAttribute("aria-expanded", "true");
-          if (active < 0) return input.removeAttribute("aria-activedescendant");
-          input.setAttribute("aria-activedescendant", menu.id + "-" + active);
-          menu.children[active].scrollIntoView({ block: "nearest" });
-        }
-        input.addEventListener("keydown", (e) => {
-          if (e.isComposing) return;
-          const count = options().length;
-          if ((e.key === "ArrowDown" || e.key === "ArrowUp") && count) {
-            e.preventDefault();
-            active =
-              e.key === "ArrowDown"
-                ? (active + 1) % count
-                : (active - 1 + count) % count;
-            openMenu();
-          } else if (e.key === "Enter") {
-            e.preventDefault();
-            add(!menu.hidden && active >= 0 ? options()[active] : input.value);
-            closeMenu();
-          } else if (e.key === "Escape" && !menu.hidden) {
-            e.preventDefault();
-            closeMenu();
-          } else if (e.key === ",") {
-            e.preventDefault();
-            add(input.value);
-          } else if (e.key === "Backspace" && !input.value && selected.length) {
-            selected.pop();
-            draw();
-            markDirty();
-          }
-        });
-        input.addEventListener("input", () => {
-          markDirty();
-          active = -1;
-          openMenu();
-        });
-        input.addEventListener("focus", openMenu);
-        input.addEventListener("blur", () => {
-          if (input.value.trim()) add(input.value);
-          closeMenu();
-        });
-        draw();
-        chips.append(menu);
-        panel.append(chips);
-        return {
-          panel,
-          values: () => {
-            let pending = input.value.trim();
-            return pending && !selected.includes(pending)
-              ? [...selected, pending]
-              : [...selected];
           },
+          aliases: state.aliases.map((al) => {
+            const item = {
+              id: al.id.trim().toLowerCase(),
+              upstream_model: al.upstreamModel.trim(),
+            };
+            if (al.ownedBy.trim()) item.owned_by = al.ownedBy.trim();
+            return item;
+          }),
+          keys: [
+            ...state.orphanedRules,
+            ...state.clientKeys
+              .map((k) => {
+                const accounts = [...k.accounts].filter((id) => state.accounts.some((a) => a.id.trim() === id));
+                const aliases = [
+                  ...new Set([
+                    ...[...k.exactAliases].filter((id) => state.aliases.some((a) => a.id.trim().toLowerCase() === id)),
+                    ...lines(k.patternsText).map((p) => p.toLowerCase()),
+                  ]),
+                ];
+                return {
+                  scope: k.scope,
+                  name: k.name.trim(),
+                  note: k.note.trim(),
+                  accounts,
+                  aliases,
+                };
+              })
+              .filter((r) => r.name || r.note || r.accounts.length || r.aliases.length),
+          ],
         };
+        if (rawCfg && rawCfg.store !== undefined) out.store = rawCfg.store;
+        return out;
       }
-      function renderKey(key, rule, expanded) {
-        let card = element("article", "card key-card"),
-          heading = element("h3", "key-heading"),
-          head = element("button", "key-header"),
-          identity = element("span", "key-identity"),
-          icon = element("span", "key-icon");
-        head.type = "button";
-        head.setAttribute("aria-expanded", String(expanded));
-        head.setAttribute("aria-controls", "key-body-" + rule.scope);
-        icon.setAttribute("aria-hidden", "true");
-        icon.innerHTML =
-          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 7-7 3 3-2 2-2-2-2 2 2 2-2 2-2-2"/></svg>';
-        let info = element("span", "key-info"),
-          title = element("span", "key-title", rule.name || t("key")),
-          mask = element(
-            "span",
-            "key-mask",
-            key.length > 8 ? key.slice(0, 4) + "…" + key.slice(-4) : "••••",
-          ),
-          summary = element("span", "key-summary"),
-          dirtyBadge = translated("span", "key-dirty", "unsaved"),
-          chevron = element("span", "key-chevron");
-        dirtyBadge.hidden = true;
-        chevron.setAttribute("aria-hidden", "true");
-        chevron.innerHTML =
-          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 9 6 6 6-6"/></svg>';
-        mask.translate = false;
-        if (!rule.name) title.dataset.i18n = "key";
-        else title.translate = false;
-        info.append(title, mask, summary);
-        identity.append(icon, info);
-        head.append(identity, dirtyBadge, chevron);
-        heading.append(head);
-        card.append(heading);
-        let body = element("div", "key-body"),
-          identityGrid = element("div", "identity-grid"),
-          name = makeField("name", rule.name, "namePlaceholder"),
-          note = makeField("note", rule.note, "notePlaceholder");
-        body.id = "key-body-" + rule.scope;
-        body.hidden = !expanded;
-        head.addEventListener("click", () => {
-          const next = head.getAttribute("aria-expanded") !== "true";
-          head.setAttribute("aria-expanded", String(next));
-          body.hidden = !next;
-        });
-        name.input.addEventListener("input", () => {
-          title.textContent = name.input.value || t("key");
-          title.translate = !name.input.value;
-          if (name.input.value) delete title.dataset.i18n;
-          else title.dataset.i18n = "key";
-          markDirty();
-        });
-        note.input.addEventListener("input", markDirty);
-        identityGrid.append(name.group, note.group);
-        body.append(identityGrid);
-        let binding = element("section"),
-          bindingHead = element("div", "section-title");
-        bindingHead.append(
-          translated("strong", "", "binding"),
-          translated("span", "hint", "bindingHelp"),
-        );
-        binding.append(bindingHead);
-        let grid = element("div", "binding-grid"),
-          creds = element("div", "form-group");
-        creds.append(translated("span", "label", "credentials"));
-        let credentialIds = new Set(auths.map((a) => a.id).filter(Boolean)),
-          list = element("div", "credential-list"),
-          patterns = makeField(
-            "authPatterns",
-            (rule.auths || []).filter((v) => !credentialIds.has(v)).join("\n"),
-            "authPlaceholder",
-            true,
-          );
-        patterns.input.addEventListener("input", markDirty);
-        if (!auths.length)
-          list.append(translated("div", "empty-small", "noCredentials"));
-        for (const a of auths) {
-          if (!a.id) continue;
-          let label = element("label", "credential"),
-            checkbox = element("input");
-          checkbox.type = "checkbox";
-          checkbox.name = "credential";
-          checkbox.value = a.id;
-          checkbox.checked = (rule.auths || []).includes(a.id);
-          checkbox.addEventListener("change", markDirty);
-          let details = element("span", "credential-info"),
-            display = a.email || a.label || a.name || a.id,
-            secondary = [a.provider || a.type, a.name || a.id]
-              .filter((v, i, arr) => v && v !== display && arr.indexOf(v) === i)
-              .join(", ");
-          details.append(
-            element("span", "credential-name", display),
-            element("span", "credential-meta", secondary),
-          );
-          details.translate = false;
-          label.append(checkbox, details);
-          list.append(label);
+
+      function updateDirtyState() {
+        const current = JSON.stringify(buildPayload());
+        hasUnsavedChanges = baselineJSON !== "" && current !== baselineJSON;
+        if (hasUnsavedChanges) setStatus("unsaved");
+      }
+
+      function renderAccounts() {
+        const container = $("#account-rows");
+        container.replaceChildren();
+        $("#account-count").textContent = String(state.accounts.length);
+        if (!state.accounts.length) {
+          container.append(el("div", "empty-state", t("noAccounts")));
+          return;
         }
-        creds.append(list);
-        grid.append(creds, patterns.group);
-        binding.append(grid);
-        body.append(binding);
-        let policies = element("div", "policy-grid"),
-          allow = policyEditor("allowedModels", rule.allow_models),
-          deny = policyEditor("deniedModels", rule.deny_models);
-        policies.append(allow.panel, deny.panel);
-        body.append(policies);
-        card.append(body);
-        $("#rows").append(card);
-        return {
-          scope: rule.scope,
-          name: name.input,
-          note: note.input,
-          auths: () =>
-            [
-              ...new Set([
-                ...[...list.querySelectorAll("input:checked")].map((b) => b.value),
-                ...lines(patterns.input.value),
-              ]),
-            ].sort(),
-          allow,
-          deny,
-          summary,
-          dirtyBadge,
-        };
+        state.accounts.forEach((acct, idx) => {
+          const card = el("div", "row-card");
+          const grid = el("div", "row-grid-account");
+
+          const idGroup = el("label", "form-group");
+          idGroup.append(el("span", "label", t("accountId")));
+          const idInput = el("input", "input");
+          idInput.type = "text";
+          idInput.autocomplete = "off";
+          idInput.spellcheck = false;
+          idInput.value = acct.id;
+          idInput.placeholder = "team-a-primary";
+          idInput.addEventListener("input", () => {
+            const oldId = acct.id.trim();
+            acct.id = idInput.value;
+            const newId = acct.id.trim();
+            if (oldId && newId && oldId !== newId) {
+              for (const k of state.clientKeys) {
+                if (k.accounts.delete(oldId)) k.accounts.add(newId);
+              }
+            }
+            updateDirtyState();
+            renderKeys();
+          });
+          idGroup.append(idInput);
+
+          const nameGroup = el("label", "form-group");
+          nameGroup.append(el("span", "label", t("accountName")));
+          const nameInput = el("input", "input");
+          nameInput.type = "text";
+          nameInput.autocomplete = "off";
+          nameInput.value = acct.name;
+          nameInput.placeholder = "Team A Primary";
+          nameInput.addEventListener("input", () => {
+            acct.name = nameInput.value;
+            updateDirtyState();
+            renderKeys();
+          });
+          nameGroup.append(nameInput);
+
+          const modeGroup = el("label", "form-group");
+          modeGroup.append(el("span", "label", t("credMode")));
+          const modeSelect = el("select", "input");
+          const optEnv = el("option", "", t("modeEnv"));
+          optEnv.value = "env";
+          const optInline = el("option", "", t("modeInline"));
+          optInline.value = "inline";
+          modeSelect.append(optEnv, optInline);
+          modeSelect.value = acct.mode;
+          modeSelect.addEventListener("change", () => {
+            acct.mode = modeSelect.value;
+            updateDirtyState();
+            renderAccounts();
+          });
+          modeGroup.append(modeSelect);
+
+          const credGroup = el("label", "form-group");
+          credGroup.append(el("span", "label", acct.mode === "inline" ? t("inlineKey") : t("envVarName")));
+          const credInput = el("input", "input");
+          credInput.autocomplete = "off";
+          credInput.spellcheck = false;
+          if (acct.mode === "inline") {
+            credInput.type = "password";
+            credInput.value = acct.apiKey;
+            credInput.placeholder = "sk-...";
+            credInput.addEventListener("input", () => {
+              acct.apiKey = credInput.value;
+              updateDirtyState();
+            });
+          } else {
+            credInput.type = "text";
+            credInput.value = acct.apiKeyEnv;
+            credInput.placeholder = "KEYRING_TEAM_A_KEY";
+            credInput.addEventListener("input", () => {
+              acct.apiKeyEnv = credInput.value;
+              updateDirtyState();
+            });
+          }
+          credGroup.append(credInput);
+
+          const prioGroup = el("label", "form-group");
+          prioGroup.append(el("span", "label", t("priority")));
+          const prioInput = el("input", "input");
+          prioInput.type = "number";
+          prioInput.value = String(acct.priority);
+          prioInput.addEventListener("input", () => {
+            acct.priority = Number(prioInput.value) || 0;
+            updateDirtyState();
+          });
+          prioGroup.append(prioInput);
+
+          const removeBtn = el("button", "btn btn-danger btn-sm", t("remove"));
+          removeBtn.type = "button";
+          removeBtn.addEventListener("click", () => {
+            const removedId = acct.id.trim();
+            state.accounts.splice(idx, 1);
+            for (const k of state.clientKeys) k.accounts.delete(removedId);
+            updateDirtyState();
+            renderAccounts();
+            renderKeys();
+          });
+
+          grid.append(idGroup, nameGroup, modeGroup, credGroup, prioGroup, removeBtn);
+
+          const foot = el("div", "row-foot");
+          const enLabel = el("label", "check-inline");
+          const enBox = el("input");
+          enBox.type = "checkbox";
+          enBox.checked = acct.enabled;
+          enBox.addEventListener("change", () => {
+            acct.enabled = enBox.checked;
+            updateDirtyState();
+            renderKeys();
+          });
+          enLabel.append(enBox, el("span", "", t("enabled")));
+          foot.append(enLabel);
+
+          card.append(grid, foot);
+          container.append(card);
+        });
       }
-      // Config-defined providers are not credential files, so their models come from their config lists.
-      const providerLists = [
-        "gemini-api-key",
-        "interactions-api-key",
-        "claude-api-key",
-        "codex-api-key",
-        "xai-api-key",
-        "meta-api-key",
-        "openai-compatibility",
-        "vertex-api-key",
-      ];
-      async function loadModels(files) {
-        const responses = await Promise.allSettled([
-          ...files.map(async (file) => {
-            let body = await api(
-              "auth-files/models?name=" + encodeURIComponent(file.id),
-            );
-            if (!Array.isArray(body.models)) throw Error("Invalid model list");
-            return body.models.map((item) => item.id);
-          }),
-          ...providerLists.map(async (path) => {
-            let entries = (await api(path))[path];
-            if (!Array.isArray(entries)) throw Error("Invalid provider list");
-            return entries
-              .filter((entry) => !entry.disabled)
-              .flatMap((entry) =>
-                (entry.models || []).flatMap((model) => {
-                  let id = (model.alias || model.name || "").trim(),
-                    prefix = (entry.prefix || "").trim();
-                  if (!id) return [];
-                  return prefix ? [id, prefix + "/" + id] : [id];
-                }),
+
+      function renderAliases() {
+        const container = $("#alias-rows");
+        container.replaceChildren();
+        $("#alias-count").textContent = String(state.aliases.length);
+        if (!state.aliases.length) {
+          container.append(el("div", "empty-state", t("noAliases")));
+          return;
+        }
+        state.aliases.forEach((al, idx) => {
+          const card = el("div", "row-card");
+          const grid = el("div", "row-grid-alias");
+
+          const idGroup = el("label", "form-group");
+          idGroup.append(el("span", "label", t("aliasId")));
+          const idInput = el("input", "input");
+          idInput.type = "text";
+          idInput.autocomplete = "off";
+          idInput.spellcheck = false;
+          idInput.value = al.id;
+          idInput.placeholder = (state.aliasPrefix || "keyring/") + "gpt-4.1";
+          idInput.addEventListener("input", () => {
+            const oldId = al.id.trim().toLowerCase();
+            al.id = idInput.value;
+            const newId = al.id.trim().toLowerCase();
+            if (oldId && newId && oldId !== newId) {
+              for (const k of state.clientKeys) {
+                if (k.exactAliases.delete(oldId)) k.exactAliases.add(newId);
+              }
+            }
+            updateDirtyState();
+            renderKeys();
+          });
+          idGroup.append(idInput);
+
+          const modelGroup = el("label", "form-group");
+          modelGroup.append(el("span", "label", t("upstreamModel")));
+          const modelInput = el("input", "input");
+          modelInput.type = "text";
+          modelInput.autocomplete = "off";
+          modelInput.spellcheck = false;
+          modelInput.value = al.upstreamModel;
+          modelInput.placeholder = "gpt-4.1";
+          modelInput.addEventListener("input", () => {
+            al.upstreamModel = modelInput.value;
+            updateDirtyState();
+          });
+          modelGroup.append(modelInput);
+
+          const ownedGroup = el("label", "form-group");
+          ownedGroup.append(el("span", "label", t("ownedBy")));
+          const ownedInput = el("input", "input");
+          ownedInput.type = "text";
+          ownedInput.autocomplete = "off";
+          ownedInput.value = al.ownedBy;
+          ownedInput.placeholder = "keyring";
+          ownedInput.addEventListener("input", () => {
+            al.ownedBy = ownedInput.value;
+            updateDirtyState();
+          });
+          ownedGroup.append(ownedInput);
+
+          const removeBtn = el("button", "btn btn-danger btn-sm", t("remove"));
+          removeBtn.type = "button";
+          removeBtn.addEventListener("click", () => {
+            const removedId = al.id.trim().toLowerCase();
+            state.aliases.splice(idx, 1);
+            for (const k of state.clientKeys) k.exactAliases.delete(removedId);
+            updateDirtyState();
+            renderAliases();
+            renderKeys();
+          });
+
+          grid.append(idGroup, modelGroup, ownedGroup, removeBtn);
+          card.append(grid);
+          container.append(card);
+        });
+      }
+
+      function keySummaryText(k) {
+        const acctCount = [...k.accounts].filter((id) => state.accounts.some((a) => a.id.trim() === id)).length;
+        const aliasCount =
+          [...k.exactAliases].filter((id) => state.aliases.some((a) => a.id.trim().toLowerCase() === id)).length +
+          lines(k.patternsText).length;
+        if (acctCount === 0 || aliasCount === 0) return t("deniedSummary");
+        return t("bindingSummary").replace("{a}", String(acctCount)).replace("{m}", String(aliasCount));
+      }
+
+      function renderKeys() {
+        const container = $("#key-rows");
+        container.replaceChildren();
+        $("#key-count").textContent = String(state.clientKeys.length);
+        $("#empty-keys").hidden = state.clientKeys.length > 0;
+
+        state.clientKeys.forEach((k) => {
+          const card = el("article", "card key-card");
+          const heading = el("h3", "key-heading");
+          const head = el("button", "key-header");
+          head.type = "button";
+          head.setAttribute("aria-expanded", String(Boolean(k.expanded)));
+          head.setAttribute("aria-controls", "key-body-" + k.scope);
+
+          const identity = el("span", "key-identity");
+          const icon = el("span", "key-icon");
+          icon.append(cloneTemplate("tpl-icon-key"));
+
+          const info = el("span", "key-info");
+          const title = el("span", "key-title", k.name.trim() || t("key"));
+          const mask = el("span", "key-mask", k.masked);
+          const summary = el("span", "key-summary", keySummaryText(k));
+          info.append(title, mask, summary);
+          identity.append(icon, info);
+
+          const chevron = el("span", "key-chevron");
+          chevron.append(cloneTemplate("tpl-icon-chevron"));
+
+          head.append(identity, chevron);
+          heading.append(head);
+          card.append(heading);
+
+          const body = el("div", "key-body");
+          body.id = "key-body-" + k.scope;
+          body.hidden = !k.expanded;
+          head.addEventListener("click", () => {
+            k.expanded = !k.expanded;
+            head.setAttribute("aria-expanded", String(k.expanded));
+            body.hidden = !k.expanded;
+          });
+
+          const idGrid = el("div", "grid-2");
+          const nameGroup = el("label", "form-group");
+          nameGroup.append(el("span", "label", t("name")));
+          const nameInput = el("input", "input");
+          nameInput.type = "text";
+          nameInput.autocomplete = "off";
+          nameInput.value = k.name;
+          nameInput.addEventListener("input", () => {
+            k.name = nameInput.value;
+            title.textContent = k.name.trim() || t("key");
+            updateDirtyState();
+          });
+          nameGroup.append(nameInput);
+
+          const noteGroup = el("label", "form-group");
+          noteGroup.append(el("span", "label", t("note")));
+          const noteInput = el("input", "input");
+          noteInput.type = "text";
+          noteInput.autocomplete = "off";
+          noteInput.value = k.note;
+          noteInput.addEventListener("input", () => {
+            k.note = noteInput.value;
+            updateDirtyState();
+          });
+          noteGroup.append(noteInput);
+          idGrid.append(nameGroup, noteGroup);
+          body.append(idGrid);
+
+          const bindGrid = el("div", "grid-2");
+
+          // Bound accounts checklist
+          const acctCol = el("div", "form-group");
+          acctCol.append(el("span", "label", t("boundAccounts")));
+          const acctList = el("div", "checklist");
+          const validAccounts = state.accounts.filter((a) => a.id.trim());
+          if (!validAccounts.length) {
+            acctList.append(el("div", "empty-state", t("noAccountsToBind")));
+          } else {
+            for (const a of validAccounts) {
+              const id = a.id.trim();
+              const item = el("label", "check-item");
+              const cb = el("input");
+              cb.type = "checkbox";
+              cb.checked = k.accounts.has(id);
+              cb.addEventListener("change", () => {
+                if (cb.checked) k.accounts.add(id);
+                else k.accounts.delete(id);
+                summary.textContent = keySummaryText(k);
+                updateDirtyState();
+              });
+              const textWrap = el("span");
+              textWrap.append(
+                el("span", "", a.name.trim() || id),
+                el("span", "check-meta", id + (a.enabled ? "" : " (disabled)")),
               );
-          }),
-        ]);
-        let items = new Set();
-        for (const response of responses)
-          if (response.status === "fulfilled")
-            for (const id of response.value) items.add(id);
-        let failures = responses.filter((r) => r.status === "rejected").length;
-        return {
-          models: [...items].sort(),
-          warning: failures
-            ? failures === responses.length
-              ? "modelsUnavailable"
-              : "modelPartial"
-            : "",
-        };
+              item.append(cb, textWrap);
+              acctList.append(item);
+            }
+          }
+          acctCol.append(acctList);
+
+          // Allowed aliases checklist + glob patterns
+          const aliasCol = el("div", "form-group");
+          aliasCol.append(el("span", "label", t("allowedAliases")));
+          const aliasList = el("div", "checklist");
+          const validAliases = state.aliases.filter((a) => a.id.trim());
+          if (!validAliases.length) {
+            aliasList.append(el("div", "empty-state", t("noAliasesToBind")));
+          } else {
+            for (const a of validAliases) {
+              const id = a.id.trim().toLowerCase();
+              const item = el("label", "check-item");
+              const cb = el("input");
+              cb.type = "checkbox";
+              cb.checked = k.exactAliases.has(id);
+              cb.addEventListener("change", () => {
+                if (cb.checked) k.exactAliases.add(id);
+                else k.exactAliases.delete(id);
+                summary.textContent = keySummaryText(k);
+                updateDirtyState();
+              });
+              const textWrap = el("span");
+              textWrap.append(
+                el("span", "", id),
+                el("span", "check-meta", "-> " + (a.upstreamModel.trim() || "?")),
+              );
+              item.append(cb, textWrap);
+              aliasList.append(item);
+            }
+          }
+          aliasCol.append(aliasList);
+
+          const patLabel = el("label", "form-group");
+          patLabel.append(el("span", "hint", t("aliasPatterns")));
+          const patArea = el("textarea");
+          patArea.autocomplete = "off";
+          patArea.spellcheck = false;
+          patArea.value = k.patternsText;
+          patArea.addEventListener("input", () => {
+            k.patternsText = patArea.value;
+            summary.textContent = keySummaryText(k);
+            updateDirtyState();
+          });
+          patLabel.append(patArea);
+          aliasCol.append(patLabel);
+
+          bindGrid.append(acctCol, aliasCol);
+          body.append(bindGrid);
+
+          card.append(body);
+          container.append(card);
+        });
       }
+
+      function renderAll() {
+        $("#alias-prefix").value = state.aliasPrefix;
+        $("#base-url").value = state.baseUrl;
+        $("#timeout-seconds").value = String(state.timeoutSeconds);
+        renderAccounts();
+        renderAliases();
+        renderKeys();
+      }
+
       async function load() {
         try {
           if (!managementKey) {
@@ -1679,153 +1572,181 @@
           }
           $("#load").disabled = true;
           setStatus("loading");
-          setWarning();
-          let [keys, plugin, credentials] = await Promise.all([
-            api("api-keys").then((res) => res["api-keys"] || []),
+          setWarning("");
+
+          const [keysRes, pluginCfg] = await Promise.all([
+            api("api-keys"),
             api("plugins/keyring/config"),
-            api("auth-files"),
           ]);
-          if (!Array.isArray(keys) || !Array.isArray(credentials.files))
-            throw Error("Invalid management response");
-          let catalog = await loadModels(credentials.files);
-          models = catalog.models;
-          auths = credentials.files;
-          cfg = plugin;
-          entries = [];
-          let drafts = readDraft();
-          $("#rows").replaceChildren();
-          for (let key of keys) {
-            let s = await scope(key),
-              original = (cfg.keys || []).find((x) => x.scope === s) || {
-                scope: s,
-              },
-              rule = drafts.find((x) => x.scope === s) || original,
-              entry = renderKey(key, rule, keys.length === 1);
-            entry.baseline = JSON.stringify(normalizedRule(original));
-            entries.push(entry);
+          const apiKeys = Array.isArray(keysRes?.["api-keys"]) ? keysRes["api-keys"] : [];
+          rawCfg = pluginCfg || {};
+
+          const upstream = rawCfg.upstream || {};
+          const rawAccounts = Array.isArray(upstream.accounts) ? upstream.accounts : [];
+          const rawAliases = Array.isArray(rawCfg.aliases) ? rawCfg.aliases : [];
+          const rawRules = Array.isArray(rawCfg.keys) ? rawCfg.keys : [];
+
+          state.aliasPrefix = typeof rawCfg.alias_prefix === "string" && rawCfg.alias_prefix.trim()
+            ? rawCfg.alias_prefix.trim().toLowerCase()
+            : "keyring/";
+          state.baseUrl = typeof upstream.base_url === "string" ? upstream.base_url : "";
+          state.timeoutSeconds = Number(upstream.timeout_seconds) || 120;
+
+          state.accounts = rawAccounts.map((a) => ({
+            id: a.id || "",
+            name: a.name || "",
+            mode: a.api_key && !a.api_key_env ? "inline" : "env",
+            apiKey: a.api_key || "",
+            apiKeyEnv: a.api_key_env || "",
+            priority: Number(a.priority) || 0,
+            enabled: a.enabled !== false,
+            headers: a.headers && typeof a.headers === "object" && !Array.isArray(a.headers) ? a.headers : undefined,
+          }));
+
+          state.aliases = rawAliases.map((a) => ({
+            id: a.id || "",
+            upstreamModel: a.upstream_model || "",
+            ownedBy: a.owned_by || "",
+          }));
+
+          const aliasIdSet = new Set(state.aliases.map((a) => a.id.trim().toLowerCase()).filter(Boolean));
+          const activeScopes = new Set();
+          state.clientKeys = [];
+
+          for (let i = 0; i < apiKeys.length; i++) {
+            const rawKey = apiKeys[i];
+            const s = await scopeOf(rawKey);
+            activeScopes.add(s);
+            const rule = rawRules.find((r) => r.scope === s) || { scope: s };
+            const exactAliases = new Set();
+            const extraPatterns = [];
+            for (const entry of Array.isArray(rule.aliases) ? rule.aliases : []) {
+              const norm = String(entry || "").trim().toLowerCase();
+              if (!norm) continue;
+              if (!norm.includes("*") && !norm.includes("?") && aliasIdSet.has(norm)) {
+                exactAliases.add(norm);
+              } else {
+                extraPatterns.push(norm);
+              }
+            }
+            state.clientKeys.push({
+              scope: s,
+              masked: maskKey(rawKey),
+              name: rule.name || "",
+              note: rule.note || "",
+              accounts: new Set(Array.isArray(rule.accounts) ? rule.accounts : []),
+              exactAliases,
+              patternsText: extraPatterns.join("\n"),
+              expanded: apiKeys.length === 1,
+            });
           }
-          $("#key-count").textContent = String(keys.length);
-          $("#empty").hidden = keys.length > 0;
+
+          state.orphanedRules = rawRules.filter((r) => r && r.scope && !activeScopes.has(r.scope));
+          renderAll();
+          baselineJSON = JSON.stringify(buildPayload());
+          hasUnsavedChanges = false;
           $("#content").hidden = false;
           $("#auth").hidden = true;
           $("#save").disabled = false;
-          updateCards();
-          hasUnsavedChanges = entries.some((entry) => entry.dirty);
-          setStatus(
-            hasUnsavedChanges ? "unsaved" : "loaded",
-            hasUnsavedChanges ? "" : "success",
-          );
-          setWarning(catalog.warning);
+          setStatus("loaded", "success");
         } catch (error) {
           if (error.status === 401 || error.status === 403) {
             requestManualKey();
             $("#secret").focus();
+            setStatus("authError", "error", error.message);
+          } else {
+            setStatus("error", "error", error.message);
           }
-          setStatus(
-            error.status === 401 || error.status === 403
-              ? "authError"
-              : "error",
-            "error",
-            error.message,
-          );
         } finally {
           $("#load").disabled = false;
         }
       }
+
       async function save() {
-        if (!cfg) return;
         try {
           $("#save").disabled = true;
-          let active = new Set(entries.map((e) => e.scope));
-          cfg.keys = [
-            ...(cfg.keys || []).filter((r) => !active.has(r.scope)),
-            ...draftEntries().filter(
-              (r) =>
-                r.name ||
-                r.note ||
-                r.auths.length ||
-                r.allow_models.length ||
-                r.deny_models.length,
-            ),
-          ];
+          setWarning("");
+          const payload = buildPayload();
+          if (!payload.alias_prefix || payload.alias_prefix === "acp/" || payload.alias_prefix.startsWith("acp/")) {
+            throw new Error("Invalid alias_prefix: must be non-empty and cannot conflict with acp/");
+          }
           setStatus("saving");
           await api("plugins/keyring/config", {
             method: "PUT",
-            body: JSON.stringify(cfg),
+            body: JSON.stringify(payload),
           });
-          clearDraft();
+          rawCfg = payload;
+          baselineJSON = JSON.stringify(payload);
           hasUnsavedChanges = false;
-          for (const entry of entries)
-            entry.baseline = JSON.stringify(entryValues(entry));
-          updateCards();
           setStatus("saved", "success");
         } catch (error) {
           if (error.status === 401 || error.status === 403) {
             requestManualKey();
             $("#secret").focus();
+            setStatus("authError", "error", error.message);
+          } else {
+            setStatus("saveError", "error", error.message);
+            setWarning(error.message);
           }
-          setStatus(
-            error.status === 401 || error.status === 403
-              ? "authError"
-              : "saveError",
-            "error",
-            error.message,
-          );
         } finally {
           if (managementKey) $("#save").disabled = false;
         }
       }
+
+      $("#alias-prefix").addEventListener("input", (e) => {
+        state.aliasPrefix = e.target.value;
+        updateDirtyState();
+      });
+      $("#base-url").addEventListener("input", (e) => {
+        state.baseUrl = e.target.value;
+        updateDirtyState();
+      });
+      $("#timeout-seconds").addEventListener("input", (e) => {
+        state.timeoutSeconds = Number(e.target.value) || 120;
+        updateDirtyState();
+      });
+      $("#add-account").addEventListener("click", () => {
+        state.accounts.push({
+          id: "account-" + (state.accounts.length + 1),
+          name: "",
+          mode: "env",
+          apiKey: "",
+          apiKeyEnv: "",
+          priority: 10,
+          enabled: true,
+        });
+        updateDirtyState();
+        renderAccounts();
+        renderKeys();
+      });
+      $("#add-alias").addEventListener("click", () => {
+        const prefix = state.aliasPrefix.trim().toLowerCase() || "keyring/";
+        state.aliases.push({
+          id: prefix + "model-" + (state.aliases.length + 1),
+          upstreamModel: "",
+          ownedBy: "keyring",
+        });
+        updateDirtyState();
+        renderAliases();
+        renderKeys();
+      });
       $("#load").addEventListener("click", () => {
         if (hasUnsavedChanges && !window.confirm(t("discard"))) return;
-        clearDraft();
-        hasUnsavedChanges = false;
         load();
       });
-      window.addEventListener("beforeunload", (event) => {
-        if (hasUnsavedChanges) {
-          event.preventDefault();
-          event.returnValue = "";
-        }
-      });
       $("#connect").addEventListener("click", load);
-      $("#secret").addEventListener("keydown", (event) => {
-        if (event.key === "Enter") load();
+      $("#secret").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") load();
       });
       $("#save").addEventListener("click", save);
-      function parseVersion(tag) {
-        const m = /^v?(\d+)\.(\d+)\.(\d+)$/.exec(tag);
-        return m && m.slice(1).map(Number);
-      }
-      async function checkUpdate() {
-        const button = $("#check-update"),
-          label = button.querySelector("[data-i18n]");
-        button.disabled = true;
-        label.dataset.i18n = "checkingUpdate";
-        label.textContent = t("checkingUpdate");
-        try {
-          const res = await fetch(
-            "https://api.github.com/repos/iiimabbie/cpa-keyring/releases/latest",
-            { headers: { Accept: "application/vnd.github+json" } },
-          );
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          const tag = (await res.json()).tag_name,
-            latest = parseVersion(tag),
-            current = parseVersion("__KEYRING_VERSION__");
-          if (!latest || !current) throw new Error("not comparable: " + tag);
-          const diff = latest.map((n, i) => n - current[i]).find((d) => d);
-          button.querySelector(".update-dot").hidden = !(diff > 0);
-          if (diff > 0) setStatus("updateAvailable", "success", tag);
-          else setStatus("updateLatest", "success");
-        } catch (error) {
-          setStatus("updateFailed", "error", error.message);
-        } finally {
-          label.dataset.i18n = "checkUpdate";
-          label.textContent = t("checkUpdate");
-          button.disabled = false;
+      window.addEventListener("beforeunload", (e) => {
+        if (hasUnsavedChanges) {
+          e.preventDefault();
+          e.returnValue = "";
         }
-      }
-      $("#check-update").addEventListener("click", checkUpdate);
-      translate();
+      });
+
+      applyStaticTranslations();
       managementKey = storedManagementKey();
       if (managementKey) load();
       else requestManualKey();

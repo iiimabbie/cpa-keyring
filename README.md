@@ -3,86 +3,118 @@
 
   # CPA Keyring
 
-  *Per-key names, account bindings and model rules for [CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI)*
+  *Executor-owned credential pool, protected model aliases, and fail-closed per-key bindings for [CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI)*
 
   [![Release](https://img.shields.io/github/v/release/iiimabbie/cpa-keyring?style=flat-square)](https://github.com/iiimabbie/cpa-keyring/releases)
-  [![CLIProxyAPI](https://img.shields.io/badge/CLIProxyAPI-v8.0.60-3c873a?style=flat-square)](https://github.com/router-for-me/CLIProxyAPI)
+  [![CLIProxyAPI](https://img.shields.io/badge/CLIProxyAPI-v8.1.7+-3c873a?style=flat-square)](https://github.com/router-for-me/CLIProxyAPI)
   [![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 
-  [Features](#features) • [Installation](#installation) • [Usage](#usage) • [Limitations](#limitations) • [繁體中文](README.zh-TW.md)
+  [Features](#features) • [How It Works](#how-it-works) • [Installation](#installation) • [Configuration](#configuration) • [Limitations](#limitations) • [繁體中文](README.zh-TW.md)
 
 </div>
 
-CLIProxyAPI treats every client key the same: any key can use any upstream account and any model. keyring lets you give each key its own name and note, pin it to specific accounts, and limit which models it can call. Everything is managed from a page inside the CPA management center.
+CPA Keyring provides fail-closed upstream account and model bindings for a single standalone (non-Home) CLIProxyAPI instance without modifying CPA core. Protected upstream API keys live exclusively inside Keyring's own executor rather than CPA's native credential pool, and protected model aliases stay out of CPA's shared model registry.
 
 ## Features
 
-- **Names and notes**: label each client key. Names are saved on the server, so they survive restarts, other browsers and cleared site data.
-- **Account binding**: pin a key to one or more upstream accounts. If none of them is available, the request fails instead of quietly falling back to another account.
-- **Model rules**: allow or deny models per key with `*` and `?` wildcards. Deny wins, and an empty allow list means every model is allowed.
-- **Filtered model list**: `/v1/models` only shows the models a key is allowed to use.
-- **Management page**: opens from the plugin menu in the management center and reuses your existing login. Client keys are masked on the page.
-- **Update check**: a button in the page header compares your version with the latest GitHub release.
-- **No extra setup**: rules live in CPA's own `config.yaml` and reload without a restart. There is no database or other service to run.
+- **Executor-owned credential pool**: move protected OpenAI-compatible API keys out of CPA's native auth pool so only Keyring's executor can use them.
+- **Fail-closed authorization**: before any upstream call, Keyring validates the host-authenticated `caller_scope` against configured account and alias bindings. Missing identity, missing policy, disallowed aliases, or unavailable bound accounts deny the request with zero upstream calls.
+- **Authorized-only retries**: retryable upstream errors (`429`, `5xx`, transport errors, or revoked upstream credentials) fail over strictly inside the caller's bound accounts, ordered by priority, and never switch accounts after streaming has started.
+- **Private model discovery**: protected aliases stay out of CPA's shared model registry. Keyring injects only authorized aliases into OpenAI (`object: "list"`) and Claude (`has_more`) responses for `GET /v1/models` and `GET /v1/models/{id}`. If Keyring is missing, disabled, or fails to load, private aliases are never exposed.
+- **Static management page**: served at `/v0/resource/plugins/keyring/open` as immutable embedded HTML with a strict CSP (`connect-src 'self'`). All reads and writes go strictly through CPA's authenticated `/v0/management/...` routes.
+- **Environment-variable secrets (`api_key_env`)**: reference upstream API keys via environment variable names so plaintext upstream keys do not need to live in `config.yaml`.
 
-Keys without a rule behave exactly as before. A key whose fields are all empty is not written to the configuration.
+## How It Works
+
+1. **Isolation by ownership**: protected upstream API keys are configured under `plugins.configs.keyring` (preferably via `api_key_env`) and never registered as CPA native credentials.
+2. **Namespace routing (`model.route`)**: Keyring requires a non-empty lowercase `alias_prefix` (default `keyring/`, rejecting `acp/`). Any request matching `alias_prefix*` is routed to Keyring's own executor (`TargetKind: "self"`).
+3. **Host-authenticated identity**: both `executor.*` and `response.intercept_after` trust only host-populated `Metadata["caller_scope"]` set by CPA's `AuthMiddleware` (never falling back to raw request headers).
+4. **Host HTTP transport**: outbound calls to `upstream.base_url + "/chat/completions"` use CPA's `host.http.do` / `host.http.do_stream` callbacks, inheriting CPA proxy policy, request logging, cancellation, and cross-origin redirect credential stripping. Caller authorization headers are never forwarded upstream.
 
 ## Installation
 
-1. Download the zip for your platform from [Releases](https://github.com/iiimabbie/cpa-keyring/releases). Builds are provided for Linux, macOS and Windows on both amd64 and arm64.
-2. Extract it into your CPA plugin directory, either `plugins/` or `plugins/<os>/<arch>/` (for example `plugins/linux/amd64/`).
-3. Make sure plugins are enabled in `config.yaml`, then restart CPA:
+1. Download the zip for your platform from [Releases](https://github.com/iiimabbie/cpa-keyring/releases). Native builds are provided for Linux, macOS, and Windows on both `amd64` and `arm64`, along with `checksums.txt`.
+2. Extract the dynamic library (`keyring.so`, `keyring.dylib`, or `keyring.dll`) into your CPA plugin directory (`plugins/` or `plugins/<os>/<arch>/`).
+3. Enable plugins in `config.yaml` and restart CPA:
 
    ```yaml
    plugins:
      enabled: true
      dir: plugins
+     configs:
+       keyring:
+         enabled: true
+         priority: 100
    ```
 
-keyring appears in the plugin menu of the management center once CPA has loaded it.
+Once loaded, open **Keyring** from the CPA management center plugin menu, or configure `plugins.configs.keyring` directly in `config.yaml`.
 
-## Usage
-
-Open **keyring** from the plugin menu. The page lists your client keys and upstream accounts. For each key you can set a name and note, tick the accounts it may use, and fill in allowed or denied models. Saving writes the rules to `config.yaml` and CPA applies them right away.
-
-You can also edit the configuration by hand:
+## Configuration
 
 ```yaml
 plugins:
   configs:
     keyring:
       enabled: true
+      priority: 100
+      alias_prefix: "keyring/"
+      upstream:
+        base_url: "https://api.openai.com/v1"
+        timeout_seconds: 120
+        accounts:
+          - id: "team-a-primary"
+            name: "Team A Primary"
+            api_key_env: "KEYRING_TEAM_A_PRIMARY"
+            priority: 20
+            enabled: true
+          - id: "team-a-backup"
+            name: "Team A Backup"
+            api_key_env: "KEYRING_TEAM_A_BACKUP"
+            priority: 10
+            enabled: true
+      aliases:
+        - id: "keyring/gpt-4.1"
+          upstream_model: "gpt-4.1"
+          owned_by: "team-a"
       keys:
-        - scope: "<64-character caller scope>"
-          name: Team A
-          note: Shared by the design team
-          auths: ["account-a.json", "team-*"]
-          allow_models: ["gpt-*", "claude-*"]
-          deny_models: ["*-preview"]
+        - scope: "<64-character lowercase hex caller_scope>"
+          name: "Team A"
+          note: "Production app"
+          accounts: ["team-a-primary", "team-a-backup"]
+          aliases: ["keyring/gpt-4.1"]
 ```
 
-`scope` identifies the key without storing it in plain text. It is the lowercase hex SHA-256 of `cli-proxy-api:caller-scope:v1\x00` followed by the key. The management page fills it in for you. `auths` accepts auth file names, auth IDs or wildcard patterns.
+- `scope` is the lowercase hex SHA-256 of `cli-proxy-api:caller-scope:v1\x00` followed by the client API key. The management page computes it locally so client keys are never stored in plain text.
+- Each account must set either `api_key_env` (recommended) or inline `api_key`, not both.
+- `aliases` in a key rule accept exact configured alias IDs or `*`/`?` glob patterns matched strictly against configured aliases.
+- A client key with no rule, no bound accounts, or no matching alias is denied (`403`) on protected aliases.
 
 ## Limitations
 
-These come from CLIProxyAPI v8.0.60 itself. Actual model calls are always checked, so they only affect what a key can *see* or how bindings are picked.
+V1 intentionally narrows its scope so that every enforced boundary is verifiable against CPA's plugin host contract:
+
+> [!IMPORTANT]
+> - **Standalone non-Home CPA only**: Home mode disables `ModelRouter -> self` and local management/resource routes. Keyring does not support Home mode and will make zero calls to protected upstream credentials when Home mode is enabled.
+> - **Executor-owned API-key pool only**: V1 supports one OpenAI-compatible API-key upstream (`/chat/completions`). It does not bind or reuse CPA-native OAuth credentials or CPA's native provider pools.
+> - **Distinct alias namespace**: choose an `alias_prefix` (default `keyring/`) that does not overlap with models registered by CPA native providers or another `ModelRouter` plugin. If Keyring is disabled or a higher-priority `ModelRouter` claims a colliding name, CPA may route that name elsewhere (never using Keyring's protected credentials).
 
 > [!NOTE]
-> - **Model list via query key**: if a client authenticates `/v1/models` only with `?key=` or `?auth_token=`, CPA does not tell the plugin who is calling, so the list is returned unfiltered. With a header key it is filtered.
-> - **Single model lookup**: `GET /v1beta/models/{name}` skips plugin filtering, so a denied model can still be looked up by name. Calling it is still blocked.
-> - **Multiple credentials in one request**: list filtering uses the first header that matches a keyring rule. Send one key per request and remove rules for revoked keys.
+> - **Chat endpoints only**: CPA automatically translates OpenAI Chat Completions, OpenAI Responses, Claude Messages, and Gemini chat requests into `chat-completions` for Keyring's executor. Non-chat endpoints (`/v1/images/*`, `/v1/audio/speech`, `/v1/tts`, `/v1/videos/*`) and `count_tokens` (`501 not_implemented`) are not supported in V1.
+> - **Thinking suffixes**: protected aliases with `(...)` thinking suffixes (e.g. `keyring/gpt-4.1(high)`) are captured by `model.route` and explicitly rejected with `400` in V1.
+> - **Model discovery formats**: authorized aliases are injected into OpenAI (`object: "list"`) and Claude (`has_more`) responses on `GET /v1/models` and `GET /v1/models/{id}`. `GET /v1beta/models/{name}` bypasses CPA response interceptors and returns `404` for unregistered aliases (never leaking private aliases). Codex `slug` and Grok lists are left unchanged.
+> - **Inline `api_key` visibility**: CPA's authenticated `GET /v0/management/plugins/keyring/config` returns the raw plugin config object. Prefer `api_key_env` so upstream secrets are never stored in `config.yaml` or returned by management config reads.
 
-> [!WARNING]
-> - **One scheduler at a time**: CPA runs only the highest-priority scheduler plugin. If another scheduler plugin wins, keyring's account bindings do not run.
-> - **Home mode**: Home mode picks accounts through a different path and disables the management page. Do not rely on bindings there.
-> - **Config-based OpenAI-compatible keys** are not listed by the management API, so they cannot be ticked on the page. Add them to `auths` by hand as `openai-compatibility:<provider name>:*`, with the provider name in lowercase.
-> - **Not a hard guarantee**: if CPA calls the scheduler without the caller's identity, or bypasses the plugin after repeated failures, the request is handled by CPA's normal routing.
+## Building and Testing
 
-## Building from source
-
-Requires Go 1.26 and a C compiler.
+Requires Go 1.26+ and a C compiler (`CGO_ENABLED=1`).
 
 ```bash
+# Build shared library
 CGO_ENABLED=1 go build -buildmode=c-shared -o keyring.so .
-go test ./...
+
+# Run Tier 1 unit, RPC, streaming, and security regression tests
+go test -race ./...
+
+# Run Tier 2 real CLIProxyAPI host integration tests (compiles keyring.so + competing fixtures)
+(cd integration && go test -v ./...)
 ```

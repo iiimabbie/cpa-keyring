@@ -5,16 +5,27 @@ on:
 permissions:
   contents: write
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.x'
+      - run: go test -race ./...
+      - run: cd integration && go test -v -timeout 180s ./...
+
   build:
+    needs: test
     strategy:
       matrix:
         include:
-          - {runner: ubuntu-latest, goos: linux, goarch: amd64, cc: gcc, ext: so}
-          - {runner: ubuntu-latest, goos: linux, goarch: arm64, cc: aarch64-linux-gnu-gcc, ext: so}
-          - {runner: macos-15-intel, goos: darwin, goarch: amd64, cc: clang, ext: dylib}
-          - {runner: macos-15, goos: darwin, goarch: arm64, cc: clang, ext: dylib}
-          - {runner: ubuntu-latest, goos: windows, goarch: amd64, cc: x86_64-w64-mingw32-gcc, ext: dll}
-          - {runner: ubuntu-latest, goos: windows, goarch: arm64, cc: aarch64-w64-mingw32-clang, ext: dll}
+          - {runner: ubuntu-latest, goos: linux, goarch: amd64, cc: gcc, ext: so, goamd64: v1, goarm64: '', cflags: '-march=x86-64'}
+          - {runner: ubuntu-latest, goos: linux, goarch: arm64, cc: aarch64-linux-gnu-gcc, ext: so, goamd64: '', goarm64: v8.0, cflags: '-march=armv8-a'}
+          - {runner: macos-15-intel, goos: darwin, goarch: amd64, cc: clang, ext: dylib, goamd64: v1, goarm64: '', cflags: '-march=x86-64'}
+          - {runner: macos-15, goos: darwin, goarch: arm64, cc: clang, ext: dylib, goamd64: '', goarm64: v8.0, cflags: ''}
+          - {runner: ubuntu-latest, goos: windows, goarch: amd64, cc: x86_64-w64-mingw32-gcc, ext: dll, goamd64: v1, goarm64: '', cflags: '-march=x86-64'}
+          - {runner: ubuntu-latest, goos: windows, goarch: arm64, cc: aarch64-w64-mingw32-clang, ext: dll, goamd64: '', goarm64: v8.0, cflags: '-march=armv8-a'}
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
@@ -34,6 +45,9 @@ jobs:
         env:
           GOOS: ${{ matrix.goos }}
           GOARCH: ${{ matrix.goarch }}
+          GOAMD64: ${{ matrix.goamd64 }}
+          GOARM64: ${{ matrix.goarm64 }}
+          CGO_CFLAGS: ${{ matrix.cflags }}
           CC: ${{ matrix.cc }}
           CGO_ENABLED: 1
           EXT: ${{ matrix.ext }}
@@ -45,6 +59,7 @@ jobs:
         with:
           name: ${{ matrix.goos }}-${{ matrix.goarch }}
           path: '*.zip'
+
   release:
     needs: build
     runs-on: ubuntu-latest
@@ -53,7 +68,18 @@ jobs:
         with:
           path: dist
           merge-multiple: true
-      - run: cd dist && sha256sum *.zip > checksums.txt
+      - name: Verify 6 platform archives and checksums
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          cd dist
+          VER="${TAG#v}"
+          for target in darwin_amd64 darwin_arm64 linux_amd64 linux_arm64 windows_amd64 windows_arm64; do
+            f="keyring_${VER}_${target}.zip"
+            test -f "$f" || { echo "Missing required archive: $f"; exit 1; }
+          done
+          sha256sum *.zip > checksums.txt
+          sha256sum -c checksums.txt
       - uses: softprops/action-gh-release@v2
         with:
           files: |
