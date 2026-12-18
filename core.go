@@ -60,8 +60,7 @@ func configure(raw []byte) error {
 	seen := map[string]bool{}
 	for i := range cfg.Keys {
 		r := &cfg.Keys[i]
-		b, e := hex.DecodeString(r.Scope)
-		if e != nil || len(b) != 32 || r.Scope != strings.ToLower(r.Scope) || seen[r.Scope] {
+		if !validScope(r.Scope) || seen[r.Scope] {
 			return fmt.Errorf("invalid or duplicate caller scope %q", r.Scope)
 		}
 		seen[r.Scope] = true
@@ -74,6 +73,18 @@ func configure(raw []byte) error {
 	current.Unlock()
 	return nil
 }
+func validScope(s string) bool {
+	if len(s) != 64 {
+		return false
+	}
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		if !((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f')) {
+			return false
+		}
+	}
+	return true
+}
 func policy(scope string) (rule, bool) {
 	current.RLock()
 	defer current.RUnlock()
@@ -83,6 +94,16 @@ func policy(scope string) (rule, bool) {
 		}
 	}
 	return rule{}, false
+}
+func hasRule(fn func(rule) bool) bool {
+	current.RLock()
+	defer current.RUnlock()
+	for _, r := range current.config.Keys {
+		if fn(r) {
+			return true
+		}
+	}
+	return false
 }
 func compilePatterns(patterns []string) ([]*regexp.Regexp, error) {
 	out := make([]*regexp.Regexp, 0, len(patterns))
@@ -147,6 +168,24 @@ type candidate struct {
 	Attributes map[string]string
 }
 
+func authAllowed(r rule, id, path string) bool {
+	if id != "" && match(r.authPatterns, id) {
+		return true
+	}
+	if path != "" && match(r.authPatterns, filepath.Base(path)) {
+		return true
+	}
+	return false
+}
+func rejectPick(status int, code, reason string) map[string]any {
+	return map[string]any{
+		"Handled":          true,
+		"Reject":           true,
+		"RejectHTTPStatus": status,
+		"RejectCode":       code,
+		"RejectReason":     reason,
+	}
+}
 func pick(r rule, cs []candidate) map[string]any {
 	if len(r.Auths) == 0 {
 		return map[string]any{"Handled": false}
@@ -157,7 +196,7 @@ func pick(r rule, cs []candidate) map[string]any {
 		if c.Status != "active" && c.Status != "" {
 			continue
 		}
-		if !match(r.authPatterns, c.ID) && !match(r.authPatterns, filepath.Base(c.Attributes["path"])) {
+		if !authAllowed(r, c.ID, c.Attributes["path"]) {
 			continue
 		}
 		if best == nil || c.Priority > best.Priority {
@@ -165,7 +204,7 @@ func pick(r rule, cs []candidate) map[string]any {
 		}
 	}
 	if best == nil {
-		return map[string]any{"Handled": true, "Reject": true, "RejectReason": "keyring: no allowed upstream credential is available", "RejectCode": "auth_unavailable"}
+		return rejectPick(503, "auth_unavailable", "keyring: no allowed upstream credential is available")
 	}
 	return map[string]any{"Handled": true, "AuthID": best.ID}
 }

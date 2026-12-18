@@ -6,7 +6,7 @@
   *Per-key names, account bindings and model rules for [CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI)*
 
   [![Release](https://img.shields.io/github/v/release/iiimabbie/cpa-keyring?style=flat-square)](https://github.com/iiimabbie/cpa-keyring/releases)
-  [![CLIProxyAPI](https://img.shields.io/badge/CLIProxyAPI-v8.0.60-3c873a?style=flat-square)](https://github.com/router-for-me/CLIProxyAPI)
+  [![CLIProxyAPI](https://img.shields.io/badge/CLIProxyAPI-v8.1.31-3c873a?style=flat-square)](https://github.com/router-for-me/CLIProxyAPI)
   [![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 
   [Features](#features) • [Installation](#installation) • [Usage](#usage) • [Limitations](#limitations) • [繁體中文](README.zh-TW.md)
@@ -18,7 +18,7 @@ CLIProxyAPI treats every client key the same: any key can use any upstream accou
 ## Features
 
 - **Names and notes**: label each client key. Names are saved on the server, so they survive restarts, other browsers and cleared site data.
-- **Account binding**: pin a key to one or more upstream accounts. If none of them is available, the request fails instead of quietly falling back to another account.
+- **Account binding (two-layer enforcement)**: pin a key to one or more upstream accounts. `scheduler.pick` selects only from allowed active credentials (returning `503` if none is available, or `401` if caller identity is missing when bindings exist), and `request.intercept_after` verifies `selected_auth_id` before any upstream call (`403` if unauthorized, `401` if caller identity is missing). Keys without `auths` (including name-only rules) continue using CPA's native routing.
 - **Model rules**: allow or deny models per key with `*` and `?` wildcards. Deny wins, and an empty allow list means every model is allowed.
 - **Filtered model list**: `/v1/models` only shows the models a key is allowed to use.
 - **Management page**: opens from the plugin menu in the management center and reuses your existing login. Client keys are masked on the page.
@@ -65,18 +65,19 @@ plugins:
 
 ## Limitations
 
-These come from CLIProxyAPI v8.0.60 itself. Actual model calls are always checked, so they only affect what a key can *see* or how bindings are picked.
+These describe the host-layer boundaries in CLIProxyAPI v8.1.31:
 
 > [!NOTE]
 > - **Model list via query key**: if a client authenticates `/v1/models` only with `?key=` or `?auth_token=`, CPA does not tell the plugin who is calling, so the list is returned unfiltered. With a header key it is filtered.
-> - **Single model lookup**: `GET /v1beta/models/{name}` skips plugin filtering, so a denied model can still be looked up by name. Calling it is still blocked.
+> - **Single model lookup**: `GET /v1beta/models/{name}` skips plugin filtering, so a denied model can still be looked up by name. Calling it is still blocked by `request.intercept_before`.
 > - **Multiple credentials in one request**: list filtering uses the first header that matches a keyring rule. Send one key per request and remove rules for revoked keys.
+> - **Missing caller identity**: when `auths` or model rules are configured, requests missing a valid 64-char hex `caller_scope` fail closed with `401` (`missing_caller_scope`) instead of falling back to native routing. Keys with a valid `caller_scope` and no `auths` rule still use CPA's native routing.
 
 > [!WARNING]
-> - **One scheduler at a time**: CPA runs only the highest-priority scheduler plugin. If another scheduler plugin wins, keyring's account bindings do not run.
-> - **Home mode**: Home mode picks accounts through a different path and disables the management page. Do not rely on bindings there.
+> - **Plugin must be loaded and enabled**: keyring can only enforce rules while loaded and enabled in CPA. If the plugin is disabled or not loaded, CPA falls back to its native scheduler and routing.
+> - **Multiple scheduler plugins**: if another higher-priority scheduler plugin picks or delegates to an unauthorized credential, keyring's `request.intercept_after` still blocks it with `403` before any upstream call, though it cannot re-route the request. Set keyring's `priority` highest so `scheduler.pick` runs first.
+> - **Home mode**: Home mode bypasses plugin schedulers and disables the management page, so keyring cannot steer selection there, though `request.intercept_after` still blocks unauthorized `selected_auth_id` selections with `403` (without re-routing).
 > - **Config-based OpenAI-compatible keys** are not listed by the management API, so they cannot be ticked on the page. Add them to `auths` by hand as `openai-compatibility:<provider name>:*`, with the provider name in lowercase.
-> - **Not a hard guarantee**: if CPA calls the scheduler without the caller's identity, or bypasses the plugin after repeated failures, the request is handled by CPA's normal routing.
 
 ## Building from source
 

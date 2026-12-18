@@ -143,3 +143,171 @@ func TestConfigureCompilesAndReplacesPatterns(t *testing.T) {
 		t.Fatal("replacement policy not compiled")
 	}
 }
+
+func withRules(t *testing.T, keys []rule) {
+	t.Helper()
+	for i := range keys {
+		keys[i] = compiled(t, keys[i])
+	}
+	current.Lock()
+	old := current.config
+	current.config = config{Keys: keys}
+	current.Unlock()
+	t.Cleanup(func() {
+		current.Lock()
+		current.config = old
+		current.Unlock()
+	})
+}
+
+func assertTerminated(t *testing.T, res any, wantStatus int, wantCode string) {
+	t.Helper()
+	m := res.(map[string]any)
+	if m["Terminate"] != true || m["StatusCode"] != wantStatus {
+		t.Fatalf("got Terminate=%v StatusCode=%v, want true/%d", m["Terminate"], m["StatusCode"], wantStatus)
+	}
+	var body struct {
+		Error struct {
+			Code string `json:"code"`
+		} `json:"error"`
+	}
+	if err := json.Unmarshal(m["ResponseBody"].([]byte), &body); err != nil {
+		t.Fatal(err)
+	}
+	if body.Error.Code != wantCode {
+		t.Fatalf("error.code = %q, want %q", body.Error.Code, wantCode)
+	}
+}
+
+func TestSchedulerPickDispatch(t *testing.T) {
+	bound := scopeOf("bound-key")
+	named := scopeOf("named-key")
+	other := scopeOf("other-key")
+	withRules(t, []rule{
+		{Scope: bound, Auths: []string{"auth-a"}},
+		{Scope: named, Name: "just-a-name"},
+	})
+	cs := []candidate{{ID: "auth-a", Status: "active", Priority: 1}, {ID: "auth-b", Status: "active", Priority: 10}}
+
+	// Missing or invalid caller_scope must fail-closed with 401 when auth bindings exist.
+	for _, meta := range []map[string]any{nil, {"caller_scope": "not-hex"}, {"caller_scope": "ABCD"}} {
+		raw, _ := json.Marshal(map[string]any{"Options": map[string]any{"Metadata": meta}, "Candidates": cs})
+		res, err := dispatch("scheduler.pick", raw)
+		if err != nil {
+			t.Fatal(err)
+		}
+		m := res.(map[string]any)
+		if m["Handled"] != true || m["Reject"] != true || m["RejectHTTPStatus"] != 401 || m["RejectCode"] != "missing_caller_scope" {
+			t.Fatalf("missing scope result = %#v", m)
+		}
+	}
+
+	// Valid caller_scope with name-only rule or unconfigured key falls back to CPA native routing.
+	for _, s := range []string{named, other} {
+		raw, _ := json.Marshal(map[string]any{"Options": map[string]any{"Metadata": map[string]any{"caller_scope": s}}, "Candidates": cs})
+		res, err := dispatch("scheduler.pick", raw)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if res.(map[string]any)["Handled"] != false {
+			t.Fatalf("scope %s expected Handled=false, got %#v", s, res)
+		}
+	}
+
+	// Valid caller_scope with auths but no active matching candidate rejects with 503.
+	raw, _ := json.Marshal(map[string]any{"Options": map[string]any{"Metadata": map[string]any{"caller_scope": bound}}, "Candidates": []candidate{{ID: "auth-b", Status: "active"}}})
+	res, err := dispatch("scheduler.pick", raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := res.(map[string]any)
+	if m["Handled"] != true || m["Reject"] != true || m["RejectHTTPStatus"] != 503 || m["RejectCode"] != "auth_unavailable" {
+		t.Fatalf("no candidate result = %#v", m)
+	}
+}
+
+func TestInterceptBefore(t *testing.T) {
+	scope := scopeOf("model-key")
+	withRules(t, []rule{{Scope: scope, Allow: []string{"gpt-4*"}}})
+
+	// Missing caller_scope with model rules rejects with 401.
+	raw, _ := json.Marshal(map[string]any{"Model": "gpt-4o"})
+	res, err := dispatch("request.intercept_before", raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertTerminated(t, res, 401, "missing_caller_scope")
+
+	// Disallowed model rejects with 403.
+	raw, _ = json.Marshal(map[string]any{"CallerScope": scope, "RequestedModel": "claude-3-5-sonnet"})
+	res, err = dispatch("request.intercept_before", raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertTerminated(t, res, 403, "model_not_allowed")
+
+	// Allowed model via Metadata["caller_scope"] passes.
+	raw, _ = json.Marshal(map[string]any{"Metadata": map[string]any{"caller_scope": scope}, "Model": "gpt-4o"})
+	res, err = dispatch("request.intercept_before", raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(res.(map[string]any)) != 0 {
+		t.Fatalf("expected empty response, got %#v", res)
+	}
+}
+
+func TestInterceptAfter(t *testing.T) {
+	bound := scopeOf("after-bound")
+	unbound := scopeOf("after-unbound")
+	withRules(t, []rule{
+		{Scope: bound, Auths: []string{"team-?.json", "exact-id"}},
+		{Scope: unbound, Name: "unbound"},
+	})
+
+	// Missing caller_scope rejects with 401.
+	raw, _ := json.Marshal(map[string]any{"Metadata": map[string]any{"selected_auth_id": "exact-id"}})
+	res, err := dispatch("request.intercept_after", raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertTerminated(t, res, 401, "missing_caller_scope")
+
+	// Missing selected_auth_id rejects with 403.
+	raw, _ = json.Marshal(map[string]any{"CallerScope": bound})
+	res, err = dispatch("request.intercept_after", raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertTerminated(t, res, 403, "selected_auth_unavailable")
+
+	// Unauthorized selected_auth_id rejects with 403.
+	raw, _ = json.Marshal(map[string]any{"CallerScope": bound, "Metadata": map[string]any{"selected_auth_id": "other.json"}})
+	res, err = dispatch("request.intercept_after", raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertTerminated(t, res, 403, "auth_not_allowed")
+
+	// Authorized selected_auth_id (exact ID and basename match) passes.
+	for _, id := range []string{"exact-id", "/auth/team-a.json"} {
+		raw, _ = json.Marshal(map[string]any{"Metadata": map[string]any{"caller_scope": bound, "selected_auth_id": id}})
+		res, err = dispatch("request.intercept_after", raw)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(res.(map[string]any)) != 0 {
+			t.Fatalf("auth %q expected pass, got %#v", id, res)
+		}
+	}
+
+	// Valid scope without auths passes even without selected_auth_id.
+	raw, _ = json.Marshal(map[string]any{"CallerScope": unbound})
+	res, err = dispatch("request.intercept_after", raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(res.(map[string]any)) != 0 {
+		t.Fatalf("unbound expected pass, got %#v", res)
+	}
+}

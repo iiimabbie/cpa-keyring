@@ -5,7 +5,7 @@ import (
 	"strings"
 )
 
-const version = "0.1.3"
+const version = "0.1.4"
 
 //go:embed page.html
 var pageHTML string

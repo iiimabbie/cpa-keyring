@@ -35,12 +35,25 @@ func cliproxy_plugin_init(_ *C.cliproxy_host_api, p *C.cliproxy_plugin_api) C.in
 }
 
 //export cliproxyPluginCall
-func cliproxyPluginCall(method *C.char, req *C.uint8_t, n C.size_t, out *C.cliproxy_buffer) C.int {
+func cliproxyPluginCall(method *C.char, req *C.uint8_t, n C.size_t, out *C.cliproxy_buffer) (rc C.int) {
 	if method == nil || out == nil {
 		return 1
 	}
 	out.ptr = nil
 	out.len = 0
+	defer func() {
+		if r := recover(); r != nil {
+			log.Printf("keyring: panic in %s: %v", C.GoString(method), r)
+			envelope := map[string]any{"ok": false, "error": map[string]string{"code": "keyring_panic", "message": fmt.Sprintf("internal error: %v", r)}}
+			if b, e := json.Marshal(envelope); e == nil {
+				out.ptr = C.CBytes(b)
+				out.len = C.size_t(len(b))
+				rc = 0
+			} else {
+				rc = 1
+			}
+		}
+	}()
 	var raw []byte
 	if req != nil && n > 0 {
 		raw = C.GoBytes(unsafe.Pointer(req), C.int(n))
@@ -68,6 +81,31 @@ func cliproxyPluginFree(ptr unsafe.Pointer, _ C.size_t) { C.free(ptr) }
 //export cliproxyPluginShutdown
 func cliproxyPluginShutdown() {}
 func main()                   {}
+type interceptReq struct {
+	CallerScope    string
+	Model          string
+	RequestedModel string
+	Metadata       map[string]any
+}
+
+func (r interceptReq) scope() string {
+	if r.CallerScope != "" {
+		return r.CallerScope
+	}
+	s, _ := r.Metadata["caller_scope"].(string)
+	return s
+}
+
+func terminateJSON(status int, errType, code, msg string) map[string]any {
+	b, _ := json.Marshal(map[string]any{"error": map[string]any{"message": msg, "type": errType, "code": code}})
+	return map[string]any{
+		"Terminate":       true,
+		"StatusCode":      status,
+		"ResponseHeaders": http.Header{"Content-Type": []string{"application/json"}},
+		"ResponseBody":    b,
+	}
+}
+
 func dispatch(method string, raw []byte) (any, error) {
 	switch method {
 	case "plugin.register", "plugin.reconfigure":
@@ -84,25 +122,57 @@ func dispatch(method string, raw []byte) (any, error) {
 			return nil, err
 		}
 		s, _ := req.Options.Metadata["caller_scope"].(string)
+		if !validScope(s) {
+			if hasRule(func(r rule) bool { return len(r.Auths) > 0 }) {
+				return rejectPick(401, "missing_caller_scope", "keyring: caller identity is unavailable"), nil
+			}
+			return map[string]any{"Handled": false}, nil
+		}
 		if r, ok := policy(s); ok {
 			return pick(r, req.Candidates), nil
 		}
 		return map[string]any{"Handled": false}, nil
 	case "request.intercept_before":
-		var req struct{ CallerScope, Model, RequestedModel string }
+		var req interceptReq
 		if err := json.Unmarshal(raw, &req); err != nil {
 			return nil, err
+		}
+		scope := req.scope()
+		if !validScope(scope) {
+			if hasRule(func(r rule) bool { return len(r.Allow) > 0 || len(r.Deny) > 0 }) {
+				return terminateJSON(401, "authentication_error", "missing_caller_scope", "keyring: caller identity is unavailable"), nil
+			}
+			return map[string]any{}, nil
 		}
 		model := req.RequestedModel
 		if model == "" {
 			model = req.Model
 		}
-		if r, ok := policy(req.CallerScope); ok && !allowed(r, model) {
-			b, _ := json.Marshal(map[string]any{"error": map[string]any{"message": fmt.Sprintf("keyring: model %q is not allowed", model), "type": "permission_error", "code": "model_not_allowed"}})
-			return map[string]any{"Terminate": true, "StatusCode": 403, "ResponseHeaders": http.Header{"Content-Type": []string{"application/json"}}, "ResponseBody": b}, nil
+		if r, ok := policy(scope); ok && !allowed(r, model) {
+			return terminateJSON(403, "permission_error", "model_not_allowed", fmt.Sprintf("keyring: model %q is not allowed", model)), nil
 		}
 		return map[string]any{}, nil
 	case "request.intercept_after":
+		var req interceptReq
+		if err := json.Unmarshal(raw, &req); err != nil {
+			return nil, err
+		}
+		scope := req.scope()
+		if !validScope(scope) {
+			if hasRule(func(r rule) bool { return len(r.Auths) > 0 }) {
+				return terminateJSON(401, "authentication_error", "missing_caller_scope", "keyring: caller identity is unavailable"), nil
+			}
+			return map[string]any{}, nil
+		}
+		if r, ok := policy(scope); ok && len(r.Auths) > 0 {
+			selected, _ := req.Metadata["selected_auth_id"].(string)
+			if selected == "" {
+				return terminateJSON(403, "permission_error", "selected_auth_unavailable", "keyring: selected upstream credential is unavailable"), nil
+			}
+			if !authAllowed(r, selected, selected) {
+				return terminateJSON(403, "permission_error", "auth_not_allowed", fmt.Sprintf("keyring: upstream credential %q is not allowed", selected)), nil
+			}
+		}
 		return map[string]any{}, nil
 	case "response.intercept_after":
 		var req struct {
