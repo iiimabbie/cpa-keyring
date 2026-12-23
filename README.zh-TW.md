@@ -7,7 +7,7 @@
 
   [![Release](https://img.shields.io/github/v/release/iiimabbie/cpa-keyring?style=flat-square)](https://github.com/iiimabbie/cpa-keyring/releases)
   [![CLIProxyAPI](https://img.shields.io/badge/CLIProxyAPI-v8.1.31-3c873a?style=flat-square)](https://github.com/router-for-me/CLIProxyAPI)
-  [![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
+  [![License](https://img.shields.io/badge/License-MITNC--1.0-blue?style=flat-square)](LICENSE)
 
   [功能](#功能) • [安裝](#安裝) • [使用](#使用) • [限制](#限制) • [English](README.md)
 
